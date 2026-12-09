@@ -27,10 +27,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 		title,
 		description,
 		applicationName: 'SimplifyTrip Docs',
-		icons: [
-			{ url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
-			{ url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
-		],
+		icons: { icon: '/favicon.ico' },
 		openGraph: {
 			title,
 			description,
