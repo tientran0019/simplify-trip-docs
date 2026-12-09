@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect } from 'react';
 
 export default function TocActiveParent() {
@@ -9,9 +11,9 @@ export default function TocActiveParent() {
 			let parent: HTMLAnchorElement | undefined;
 			let activeParent: HTMLAnchorElement | undefined;
 			for (const link of links) {
-				const hidden = ['_ms-8', '_ms-12', '_ms-16'].some(name => link.classList.contains(name));
+				const hidden = ['x:ms-6', 'x:ms-9', 'x:ms-12'].some(name => link.classList.contains(name));
 				if (!hidden) parent = link;
-				if (link.classList.contains('_text-primary-600') && hidden) activeParent = parent;
+				if (link.classList.contains('x:text-primary-600') && hidden) activeParent = parent;
 			}
 			for (const link of links) {
 				if (link === activeParent) link.setAttribute('data-active-parent', 'true');

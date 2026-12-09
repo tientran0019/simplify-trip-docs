@@ -1,0 +1,1936 @@
+---
+title: Api Trả hàng
+---
+import { Table } from 'nextra/components'
+import CopyToClipboard from 'src/components/CopyToClipboard'
+import styles from '../../../src/components/ApiReference/properties.module.css'
+
+<a className='mt-5 block whitespace-nowrap transition-colors font-medium text-gray-700 contrast-more:font-bold contrast-more:text-current dark:text-gray-100 contrast-more:dark:text-current'>Danh sách APIs</a>
+# Api Trả hàng
+
+
+
+Mọi endpoint yêu cầu `Authorization: Bearer <secretKey>` và `X-Api-Key: <publicKey>`. Mọi POST còn yêu cầu `Content-Type: application/json` và `X-Signature`, tính từ toàn bộ request body bằng `checksumKey`. Phải tính lại chữ ký khi thay đổi body. Xem [cách tạo chữ ký](/developers/signature). GET không yêu cầu `X-Signature`. Dữ liệu được giới hạn theo tổ chức và chế độ test/live của API key.
+
+<br />
+
+**Flow hoàn trả**
+
+1. Tra cứu [chi tiết đơn](/api-list/order#get-order-details-api), chọn item đủ điều kiện trong đơn `SUCCESS`.
+2. Tạo yêu cầu với `returnTrackId` mới và danh sách `items` cụ thể.
+3. Yêu cầu xử lý thủ công bắt đầu ở `REQUESTED`;  
+4. Tra cứu chi tiết yêu cầu hoặc xử lý [webhook](/vi/webhooks#return-request-payload) `RETURN_ORDER_UPDATE`. `REFUNDING` là đang xử lý; `COMPLETED` là đã hoàn tất yêu cầu.
+5. Tra cứu lại đơn để lấy số lượng đã hoàn, tổng tiền hoàn và tổng tiền còn lại.
+
+<br />
+
+**Các trạng thái của yêu cầu trả hàng:**
+
+<Table rules="none" border={0} width="100%" className="border-0">
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0 w-[220px]"><code>`REQUESTED`</code></Table.Td>
+<Table.Td className="border-0"> 
+Chờ xử lý; có thể hủy.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0 w-[220px]"><code>`REFUNDING`</code></Table.Td>
+<Table.Td className="border-0"> 
+Đang hoàn tiền; không thể hủy.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0 w-[220px]"><code>`COMPLETED`</code></Table.Td>
+<Table.Td className="border-0"> 
+Yêu cầu hoàn tất. Khoản hoàn dương tạo giao dịch cộng vào tài khoản thanh toán, được xử lý bất đồng bộ.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0 w-[220px]"><code>`REJECTED`</code></Table.Td>
+<Table.Td className="border-0"> 
+Bị từ chối; xem `rejectionReason`.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0 w-[220px]"><code>`CANCELED`</code></Table.Td>
+<Table.Td className="border-0"> 
+Đã hủy khi còn chờ xử lý.
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+
+<br />
+
+**Điều kiện hoàn trả**
+
+- Đơn và item được chọn phải là `SUCCESS`, trong vòng 6 tháng từ ngày tạo đơn, thuộc cùng tổ chức/mode.
+- Mỗi đơn chỉ có một yêu cầu đang chờ hoặc đang hoàn tiền tại một thời điểm. Có thể tạo yêu cầu mới khi yêu cầu trước đó đã hoàn thành `COMPLETED` hoặc `CANCELED`/`REJECTED`.
+- Loại bỏ số lượng/ICCID đã được giữ chỗ hoặc hoàn bởi các yêu cầu khác, trừ yêu cầu `CANCELED`/`REJECTED`. eSIM còn phải có trạng thái hoàn trả `NONE`.
+- Để hoàn toàn bộ, phải gửi đủ số lượng/ICCID còn đủ điều kiện. Server tự tính `FULL` hay `PARTIAL` dựa trên số lượng còn lại.
+
+<br />
+
+**Phí và xử lý**
+
+Phí cơ bản hiện tại là 15.000 VND cho mỗi eSIM hoặc SIM vật lý được hoàn; nạp SIM không có phí hoàn cơ bản. Tiền hoàn ban đầu của từng item là `max(đơn giá × số lượng hoàn − phí hoàn, 0)`. Yêu cầu cộng các khoản này; nếu tổng tiền đơn không dương thì phí và tiền hoàn cấp yêu cầu bằng 0. Khi xử lý có thể phát sinh `extraFee` cùng `extraFeeNote`; dùng `refundAmount` cuối cùng từ API để đối soát.
+
+Ví dụ hoàn một trong hai eSIM có đơn giá 100.000 VND: phí cơ bản 15.000 VND, tiền hoàn 85.000 VND. 
+
+
+## Api tạo yêu cầu trả hàng
+
+<div className="grid grid-cols-1 2xl:grid-cols-2 gap-5 w-full">
+<div className="flex-1 min-w-0 order-2 2xl:order-1">
+
+##### Request Headers
+
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>X-Signature</code> - <span className="text-[10px] text-red-500">required</span></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Chữ ký HMAC_SHA256 của toàn bộ request body với checksumKey. Xem [cách tạo chữ ký](/developers/signature).
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</div>
+
+##### Request Body
+
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>returnTrackId</code> - <span className="text-[10px] text-red-500">required</span></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Chuỗi bắt buộc, không rỗng, duy nhất theo tổ chức và mode. Khác với `trackId` của đơn gốc.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>orderId</code> - <span className="text-[10px] text-red-500">required</span></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Chuỗi bắt buộc, không rỗng: ID đơn SimplifyTrip hoặc `trackId` đơn gốc.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>reason</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Chuỗi tùy chọn.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>items</code> - <span className="text-[10px] text-red-500">required</span></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object[]</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mảng bắt buộc, có ít nhất một item. Mỗi item của đơn chỉ gửi một lần; không gửi ID và mã tham chiếu của cùng item thành hai dòng.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>subOrderId</code> - <span className="text-[10px] text-red-500">required</span></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Bắt buộc: `subOrderId` từ tạo đơn, `items[].id` từ chi tiết đơn, hoặc `subTrackId` của item. Nên dùng ID item SimplifyTrip.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>quantity</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Với `SIM` vật lý: số nguyên dương, không vượt số lượng còn đủ điều kiện.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>iccids</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string[]</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Với `eSIM` hoặc `SIM_RECHARGE`: mảng ICCID không rỗng, là chuỗi không trùng, thuộc item và còn đủ điều kiện. Server tính số lượng từ mảng này. Với SIM vật lý, gửi quantity.
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</div>
+
+##### Responses
+
+<div>
+<div className="flex gap-2 items-center pt-4">
+<div className="flex-1 text-md font-bold">201 Created</div>
+<code>application/json</code>
+<div className="px-2.5 py-1 text-xs bg-green-500 text-white rounded-[3px]">Success</div>
+</div>
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>id</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ID yêu cầu hoàn trả SimplifyTrip.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>returnTrackId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mã tham chiếu yêu cầu hoàn trả của bạn.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>orderId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ID đơn hàng SimplifyTrip.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>orderTrackId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mã tham chiếu đơn gốc.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>createdAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mốc thời gian ISO; có thể null nếu chưa xảy ra.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>refundingAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mốc thời gian ISO; có thể null nếu chưa xảy ra.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>completedAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mốc thời gian ISO; có thể null nếu chưa xảy ra.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>canceledAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mốc thời gian ISO; có thể null nếu chưa xảy ra.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>rejectedAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mốc thời gian ISO; có thể null nếu chưa xảy ra.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>reason</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Lý do yêu cầu/hủy; có thể null.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>rejectionReason</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Lý do từ chối; có thể null.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>status</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Trạng thái xử lý. Xem flow và điều kiện của endpoint.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>returnType</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+`FULL` hoặc `PARTIAL`, được server tính theo số lượng còn đủ điều kiện.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>refundFee</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Phí hoàn cơ bản.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>extraFee</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Phụ phí.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>extraFeeNote</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Ghi chú phụ phí; có thể null.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>refundAmount</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Tiền hoàn; trên đơn hàng là tổng cộng các lần hoàn tất.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>currency</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Đơn vị tiền tệ.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>items</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object[]</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Danh sách item.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>subOrderId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ID item của đơn gốc.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>subOrderTrackId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mã tham chiếu item của đơn gốc.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>spu</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mã sản phẩm.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>sku</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+SKU sản phẩm.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>type</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Loại sản phẩm: eSIM, SIM hoặc SIM_RECHARGE.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>returnType</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+FULL hoặc PARTIAL, được server tính theo số lượng còn đủ điều kiện.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>iccids</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string[]</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Danh sách ICCID. Với hoàn SIM vật lý, mảng này rỗng.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>quantity</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Số lượng.
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</div>
+
+</div>
+<div className="border-t dark:border-gray-100/10 mt-5">
+<div className="flex gap-2 items-center pt-4">
+<div className="flex-1 text-md font-bold">4xx/5xx Error</div>
+<code>application/json</code>
+<div className="px-2.5 py-1 text-xs bg-red-500 text-white rounded-[3px]">Error</div>
+</div>
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>timestamp</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>statusCode</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>errorCode</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>message</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</div>
+</div>
+</div>
+<div className="flex-1 min-w-0 order-1 2xl:order-2">
+<div className="flex items-center gap-2 mt-5 border-gray-200 dark:border-gray-600 border p-1 rounded-md">
+			<div className='px-3 py-1.5 text-xs text-white duration-150 bg-green-500 rounded-[4px]'>POST</div>
+			<div className='flex-1'>
+				<code>/api/v1/return-requests</code>
+			</div>
+			<CopyToClipboard value={`${process.env.NEXT_PUBLIC_PARTNERS_API_URL}/api/v1/return-requests`} />
+		</div>
+		<div className='flex items-center mt-8'>
+
+			<h5 className='font-semibold tracking-tight text-slate-900 dark:text-slate-100 flex-1 text-lg'>Sample Request</h5>
+			<a  target="_blank" rel="noreferrer" className="text-brand" href={`${process.env.NEXT_PUBLIC_PARTNERS_API_URL}/api#/Return%20Requests/ReturnRequestController_orderReturn`}>Try it on Swagger</a>
+		</div>
+<CH.Code>
+```js Nodejs
+import axios from "axios";
+
+const response = await axios.request({
+  method: "POST",
+  url: "https://merchant.simplifytrip.com/api/v1/return-requests",
+  headers: {
+  "accept": "application/json",
+  "authorization": "Bearer sk_live_xxxxxxxxxxxxxxxxxx",
+  "x-api-key": "pk_live_xxxxxxxxxxxxxxxxxx",
+  "content-type": "application/json",
+  "x-signature": "REPLACE_WITH_SIGNATURE_FOR_THIS_BODY"
+},
+  data: {
+  "returnTrackId": "partner-return-001",
+  "orderId": "658441501843542",
+  "reason": "Customer requested a return",
+  "items": [
+    {
+      "subOrderId": "6740ce7f9d04259159bc6401",
+      "iccids": [
+        "8985200000000000001"
+      ]
+    }
+  ]
+}
+});
+console.log(response.data);
+```
+```php PHP
+<?php
+require_once('vendor/autoload.php');
+
+$client = new \GuzzleHttp\Client();
+$response = $client->request('POST', 'https://merchant.simplifytrip.com/api/v1/return-requests', [
+  'headers' => [
+    'accept' => 'application/json',
+    'authorization' => 'Bearer sk_live_xxxxxxxxxxxxxxxxxx',
+    'x-api-key' => 'pk_live_xxxxxxxxxxxxxxxxxx',
+    'content-type' => 'application/json',
+    'x-signature' => 'REPLACE_WITH_SIGNATURE_FOR_THIS_BODY',
+  ],
+  'body' => <<<'JSON'
+{
+  "returnTrackId": "partner-return-001",
+  "orderId": "658441501843542",
+  "reason": "Customer requested a return",
+  "items": [
+    {
+      "subOrderId": "6740ce7f9d04259159bc6401",
+      "iccids": [
+        "8985200000000000001"
+      ]
+    }
+  ]
+}
+JSON
+]);
+echo $response->getBody();
+```
+```c# C#
+using RestSharp;
+
+var client = new RestClient("https://merchant.simplifytrip.com/api/v1/return-requests");
+var request = new RestRequest("", Method.Post);
+request.AddHeader("accept", "application/json");
+request.AddHeader("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx");
+request.AddHeader("x-api-key", "pk_live_xxxxxxxxxxxxxxxxxx");
+request.AddHeader("content-type", "application/json");
+request.AddHeader("x-signature", "REPLACE_WITH_SIGNATURE_FOR_THIS_BODY");
+request.AddStringBody("{\"returnTrackId\": \"partner-return-001\", \"orderId\": \"658441501843542\", \"reason\": \"Customer requested a return\", \"items\": [{\"subOrderId\": \"6740ce7f9d04259159bc6401\", \"iccids\": [\"8985200000000000001\"]}]}", DataFormat.Json);
+var response = await client.ExecuteAsync(request);
+Console.WriteLine(response.Content);
+```
+```java Java
+import java.net.URI;
+import java.net.http.*;
+
+class Example {
+  public static void main(String[] args) throws Exception {
+    HttpRequest request = HttpRequest.newBuilder()
+      .uri(URI.create("https://merchant.simplifytrip.com/api/v1/return-requests"))
+      .header("accept", "application/json")
+      .header("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx")
+      .header("x-api-key", "pk_live_xxxxxxxxxxxxxxxxxx")
+      .header("content-type", "application/json")
+      .header("x-signature", "REPLACE_WITH_SIGNATURE_FOR_THIS_BODY")
+      .method("POST", HttpRequest.BodyPublishers.ofString("{\"returnTrackId\": \"partner-return-001\", \"orderId\": \"658441501843542\", \"reason\": \"Customer requested a return\", \"items\": [{\"subOrderId\": \"6740ce7f9d04259159bc6401\", \"iccids\": [\"8985200000000000001\"]}]}"))
+      .build();
+    var response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+    System.out.println(response.body());
+  }
+}
+```
+```go Go
+package main
+
+import (
+  "fmt"
+  "io"
+  "net/http"
+  "strings"
+)
+
+func main() {
+  req, err := http.NewRequest("POST", "https://merchant.simplifytrip.com/api/v1/return-requests", strings.NewReader(`{"returnTrackId": "partner-return-001", "orderId": "658441501843542", "reason": "Customer requested a return", "items": [{"subOrderId": "6740ce7f9d04259159bc6401", "iccids": ["8985200000000000001"]}]}`))
+  if err != nil { panic(err) }
+  req.Header.Set("accept", "application/json")
+  req.Header.Set("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx")
+  req.Header.Set("x-api-key", "pk_live_xxxxxxxxxxxxxxxxxx")
+  req.Header.Set("content-type", "application/json")
+  req.Header.Set("x-signature", "REPLACE_WITH_SIGNATURE_FOR_THIS_BODY")
+  res, err := http.DefaultClient.Do(req)
+  if err != nil { panic(err) }
+  defer res.Body.Close()
+  data, err := io.ReadAll(res.Body)
+  if err != nil { panic(err) }
+  fmt.Println(string(data))
+}
+```
+```bash Curl
+curl --request POST 'https://merchant.simplifytrip.com/api/v1/return-requests' \
+  --header 'Authorization: Bearer sk_live_xxxxxxxxxxxxxxxxxx' \
+  --header 'X-Api-Key: pk_live_xxxxxxxxxxxxxxxxxx' \
+  --header 'Content-Type: application/json' \
+  --header 'X-Signature: REPLACE_WITH_SIGNATURE_FOR_THIS_BODY' \
+  --data '{
+  "returnTrackId": "partner-return-001",
+  "orderId": "658441501843542",
+  "reason": "Customer requested a return",
+  "items": [
+    {
+      "subOrderId": "6740ce7f9d04259159bc6401",
+      "iccids": [
+        "8985200000000000001"
+      ]
+    }
+  ]
+}'
+```
+</CH.Code>
+
+##### Body cho SIM vật lý
+
+<CH.Code>
+```json SIM
+{
+  "returnTrackId": "partner-return-sim-001",
+  "orderId": "658441501843542",
+  "items": [
+    {
+      "subOrderId": "6740ce7f9d04259159bc6401",
+      "quantity": 1
+    }
+  ]
+}
+```
+</CH.Code>
+
+##### Sample Response
+
+<CH.Code>
+```json Success
+{
+  "id": "6741ae68e65369e169a70757",
+  "returnTrackId": "partner-return-001",
+  "orderId": "658441501843542",
+  "orderTrackId": "partner-order-001",
+  "createdAt": "2026-09-12T08:00:00.000Z",
+  "refundingAt": null,
+  "completedAt": null,
+  "canceledAt": null,
+  "rejectedAt": null,
+  "reason": "Customer requested a return",
+  "rejectionReason": null,
+  "status": "REQUESTED",
+  "returnType": "PARTIAL",
+  "currency": "VND",
+  "refundFee": 15000,
+  "extraFee": 0,
+  "extraFeeNote": null,
+  "refundAmount": 85000,
+  "items": [
+    {
+      "subOrderId": "6740ce7f9d04259159bc6401",
+      "subOrderTrackId": "partner-item-001",
+      "spu": "example-product",
+      "sku": "E23XY06GB08DFX",
+      "type": "eSIM",
+      "returnType": "PARTIAL",
+      "iccids": [
+        "8985200000000000001"
+      ],
+      "quantity": 1
+    }
+  ]
+}
+```
+```json Error
+{
+  "timestamp": 1789200000000,
+  "statusCode": 404,
+  "errorCode": "NOT_FOUND",
+  "message": "Không tìm thấy đơn hàng hoặc yêu cầu đủ điều kiện"
+}
+```
+</CH.Code>
+</div>
+</div>
+
+## Api huỷ yêu cầu hoàn tiền
+
+Gửi chuỗi bắt buộc `returnId`, chứa ID yêu cầu SimplifyTrip hoặc `returnTrackId` của bạn. Chỉ hủy được trạng thái `REQUESTED`. Endpoint này cũng yêu cầu chữ ký của body hủy.
+
+<div className="grid grid-cols-1 2xl:grid-cols-2 gap-5 w-full">
+<div className="flex-1 min-w-0 order-2 2xl:order-1">
+
+##### Request Headers
+
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>X-Signature</code> - <span className="text-[10px] text-red-500">required</span></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Chữ ký HMAC_SHA256 của toàn bộ request body với checksumKey. Xem [cách tạo chữ ký](/developers/signature).
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</div>
+
+##### Request Body
+
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>returnId</code> - <span className="text-[10px] text-red-500">required</span></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ID yêu cầu SimplifyTrip hoặc returnTrackId của bạn.
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</div>
+
+Trả cùng cấu trúc response với `status: CANCELED` và `canceledAt` được cập nhật. Xóa cờ chờ/đang hoàn trên đơn và giải phóng eSIM được chọn để có thể yêu cầu lại. Thao tác không hủy đơn gốc hay hoàn tất khoản hoàn tiền.
+
+##### Responses
+
+<div>
+<div className="flex gap-2 items-center pt-4">
+<div className="flex-1 text-md font-bold">201 Created</div>
+<code>application/json</code>
+<div className="px-2.5 py-1 text-xs bg-green-500 text-white rounded-[3px]">Success</div>
+</div>
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>id</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ID yêu cầu hoàn trả SimplifyTrip.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>returnTrackId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mã tham chiếu yêu cầu hoàn trả của bạn.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>orderId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ID đơn hàng SimplifyTrip.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>orderTrackId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mã tham chiếu đơn gốc.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>createdAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mốc thời gian ISO; có thể null nếu chưa xảy ra.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>refundingAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mốc thời gian ISO; có thể null nếu chưa xảy ra.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>completedAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mốc thời gian ISO; có thể null nếu chưa xảy ra.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>canceledAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mốc thời gian ISO; có thể null nếu chưa xảy ra.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>rejectedAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mốc thời gian ISO; có thể null nếu chưa xảy ra.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>reason</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Lý do yêu cầu/hủy; có thể null.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>rejectionReason</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Lý do từ chối; có thể null.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>status</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Trạng thái xử lý. Xem flow và điều kiện của endpoint.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>returnType</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+FULL hoặc PARTIAL, được server tính theo số lượng còn đủ điều kiện.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>refundFee</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Phí hoàn cơ bản.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>extraFee</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Phụ phí.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>extraFeeNote</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Ghi chú phụ phí; có thể null.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>refundAmount</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Tiền hoàn; trên đơn hàng là tổng cộng các lần hoàn tất.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>currency</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Đơn vị tiền tệ.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>items</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object[]</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Danh sách item.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>subOrderId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ID item của đơn gốc.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>subOrderTrackId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mã tham chiếu item của đơn gốc.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>spu</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mã sản phẩm.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>sku</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+SKU sản phẩm.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>type</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Loại sản phẩm: eSIM, SIM hoặc SIM_RECHARGE.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>returnType</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+FULL hoặc PARTIAL, được server tính theo số lượng còn đủ điều kiện.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>iccids</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string[]</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Danh sách ICCID. Với hoàn SIM vật lý, mảng này rỗng.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>quantity</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Số lượng.
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</div>
+
+</div>
+<div className="border-t dark:border-gray-100/10 mt-5">
+<div className="flex gap-2 items-center pt-4">
+<div className="flex-1 text-md font-bold">4xx/5xx Error</div>
+<code>application/json</code>
+<div className="px-2.5 py-1 text-xs bg-red-500 text-white rounded-[3px]">Error</div>
+</div>
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>timestamp</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>statusCode</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>errorCode</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>message</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</div>
+</div>
+</div>
+<div className="flex-1 min-w-0 order-1 2xl:order-2">
+<div className="flex items-center gap-2 mt-5 border-gray-200 dark:border-gray-600 border p-1 rounded-md">
+			<div className='px-3 py-1.5 text-xs text-white duration-150 bg-green-500 rounded-[4px]'>POST</div>
+			<div className='flex-1'>
+				<code>/api/v1/return-requests/cancel</code>
+			</div>
+			<CopyToClipboard value={`${process.env.NEXT_PUBLIC_PARTNERS_API_URL}/api/v1/return-requests/cancel`} />
+		</div>
+		<div className='flex items-center mt-8'>
+
+			<h5 className='font-semibold tracking-tight text-slate-900 dark:text-slate-100 flex-1 text-lg'>Sample Request</h5>
+			<a  target="_blank" rel="noreferrer" className="text-brand" href={`${process.env.NEXT_PUBLIC_PARTNERS_API_URL}/api#/Return%20Requests/ReturnRequestController_orderReturnCancel`}>Try it on Swagger</a>
+		</div>
+<CH.Code>
+```js Nodejs
+import axios from "axios";
+
+const response = await axios.request({
+  method: "POST",
+  url: "https://merchant.simplifytrip.com/api/v1/return-requests/cancel",
+  headers: {
+  "accept": "application/json",
+  "authorization": "Bearer sk_live_xxxxxxxxxxxxxxxxxx",
+  "x-api-key": "pk_live_xxxxxxxxxxxxxxxxxx",
+  "content-type": "application/json",
+  "x-signature": "REPLACE_WITH_SIGNATURE_FOR_THIS_BODY"
+},
+data: {
+  "returnId": "6741ae68e65369e169a70757"
+}
+});
+console.log(response.data);
+```
+```php PHP
+<?php
+require_once('vendor/autoload.php');
+
+$client = new \GuzzleHttp\Client();
+$response = $client->request('POST', 'https://merchant.simplifytrip.com/api/v1/return-requests/cancel', [
+  'headers' => [
+    'accept' => 'application/json',
+    'authorization' => 'Bearer sk_live_xxxxxxxxxxxxxxxxxx',
+    'x-api-key' => 'pk_live_xxxxxxxxxxxxxxxxxx',
+    'content-type' => 'application/json',
+    'x-signature' => 'REPLACE_WITH_SIGNATURE_FOR_THIS_BODY',
+  ],
+  'body' => <<<'JSON'
+{
+  "returnId": "6741ae68e65369e169a70757"
+}
+JSON
+]);
+echo $response->getBody();
+```
+```c# C#
+using RestSharp;
+
+var client = new RestClient("https://merchant.simplifytrip.com/api/v1/return-requests/cancel");
+var request = new RestRequest("", Method.Post);
+request.AddHeader("accept", "application/json");
+request.AddHeader("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx");
+request.AddHeader("x-api-key", "pk_live_xxxxxxxxxxxxxxxxxx");
+request.AddHeader("content-type", "application/json");
+request.AddHeader("x-signature", "REPLACE_WITH_SIGNATURE_FOR_THIS_BODY");
+request.AddStringBody("{\"returnId\": \"6741ae68e65369e169a70757\"}", DataFormat.Json);
+var response = await client.ExecuteAsync(request);
+Console.WriteLine(response.Content);
+```
+```java Java
+import java.net.URI;
+import java.net.http.*;
+
+class Example {
+  public static void main(String[] args) throws Exception {
+    HttpRequest request = HttpRequest.newBuilder()
+      .uri(URI.create("https://merchant.simplifytrip.com/api/v1/return-requests/cancel"))
+      .header("accept", "application/json")
+      .header("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx")
+      .header("x-api-key", "pk_live_xxxxxxxxxxxxxxxxxx")
+      .header("content-type", "application/json")
+      .header("x-signature", "REPLACE_WITH_SIGNATURE_FOR_THIS_BODY")
+      .method("POST", HttpRequest.BodyPublishers.ofString("{\"returnId\": \"6741ae68e65369e169a70757\"}"))
+      .build();
+    var response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+    System.out.println(response.body());
+  }
+}
+```
+```go Go
+package main
+
+import (
+  "fmt"
+  "io"
+  "net/http"
+  "strings"
+)
+
+func main() {
+  req, err := http.NewRequest("POST", "https://merchant.simplifytrip.com/api/v1/return-requests/cancel", strings.NewReader(`{"returnId": "6741ae68e65369e169a70757"}`))
+  if err != nil { panic(err) }
+  req.Header.Set("accept", "application/json")
+  req.Header.Set("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx")
+  req.Header.Set("x-api-key", "pk_live_xxxxxxxxxxxxxxxxxx")
+  req.Header.Set("content-type", "application/json")
+  req.Header.Set("x-signature", "REPLACE_WITH_SIGNATURE_FOR_THIS_BODY")
+  res, err := http.DefaultClient.Do(req)
+  if err != nil { panic(err) }
+  defer res.Body.Close()
+  data, err := io.ReadAll(res.Body)
+  if err != nil { panic(err) }
+  fmt.Println(string(data))
+}
+```
+```bash Curl
+curl --request POST 'https://merchant.simplifytrip.com/api/v1/return-requests/cancel' \
+  --header 'Authorization: Bearer sk_live_xxxxxxxxxxxxxxxxxx' \
+  --header 'X-Api-Key: pk_live_xxxxxxxxxxxxxxxxxx' \
+  --header 'Content-Type: application/json' \
+  --header 'X-Signature: REPLACE_WITH_SIGNATURE_FOR_THIS_BODY' \
+  --data '{
+  "returnId": "6741ae68e65369e169a70757"
+}'
+```
+</CH.Code>
+
+##### Sample Response
+
+<CH.Code>
+```json Success
+{
+  "id": "6741ae68e65369e169a70757",
+  "returnTrackId": "partner-return-001",
+  "orderId": "658441501843542",
+  "orderTrackId": "partner-order-001",
+  "createdAt": "2026-09-12T08:00:00.000Z",
+  "refundingAt": null,
+  "completedAt": null,
+  "canceledAt": "2026-09-12T08:01:00.000Z",
+  "rejectedAt": null,
+  "reason": "Customer requested a return",
+  "rejectionReason": null,
+  "status": "CANCELED",
+  "returnType": "PARTIAL",
+  "currency": "VND",
+  "refundFee": 15000,
+  "extraFee": 0,
+  "extraFeeNote": null,
+  "refundAmount": 85000,
+  "items": [
+    {
+      "subOrderId": "6740ce7f9d04259159bc6401",
+      "subOrderTrackId": "partner-item-001",
+      "spu": "example-product",
+      "sku": "E23XY06GB08DFX",
+      "type": "eSIM",
+      "returnType": "PARTIAL",
+      "iccids": [
+        "8985200000000000001"
+      ],
+      "quantity": 1
+    }
+  ]
+}
+```
+```json Error
+{
+  "timestamp": 1789200000000,
+  "statusCode": 404,
+  "errorCode": "NOT_FOUND",
+  "message": "Không tìm thấy đơn hàng hoặc yêu cầu đủ điều kiện"
+}
+```
+</CH.Code>
+</div>
+</div>
+
+## Api chi tiết yêu cầu hoàn tiền
+
+Dùng `returnId` hoặc `returnTrackId`. Trả cùng cấu trúc như tạo yêu cầu, với trạng thái, phí và thời gian mới nhất. Sau timeout tạo yêu cầu hoặc lỗi mã tham chiếu trùng, hãy tra cứu bằng mã đã dùng trước khi quyết định tạo yêu cầu khác.
+
+<div className="grid grid-cols-1 2xl:grid-cols-2 gap-5 w-full">
+<div className="flex-1 min-w-0 order-2 2xl:order-1">
+
+##### Path Parameters
+
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>id</code> - <span className="text-[10px] text-red-500">required</span></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+returnId hoặc returnTrackId của yêu cầu.
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</div>
+
+
+
+##### Responses
+
+<div>
+<div className="flex gap-2 items-center pt-4">
+<div className="flex-1 text-md font-bold">200 OK</div>
+<code>application/json</code>
+<div className="px-2.5 py-1 text-xs bg-green-500 text-white rounded-[3px]">Success</div>
+</div>
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>id</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ID yêu cầu hoàn trả SimplifyTrip.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>returnTrackId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mã tham chiếu yêu cầu hoàn trả của bạn.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>orderId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ID đơn hàng SimplifyTrip.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>orderTrackId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mã tham chiếu đơn gốc.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>createdAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mốc thời gian ISO; có thể null nếu chưa xảy ra.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>refundingAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mốc thời gian ISO; có thể null nếu chưa xảy ra.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>completedAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mốc thời gian ISO; có thể null nếu chưa xảy ra.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>canceledAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mốc thời gian ISO; có thể null nếu chưa xảy ra.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>rejectedAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mốc thời gian ISO; có thể null nếu chưa xảy ra.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>reason</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Lý do yêu cầu/hủy; có thể null.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>rejectionReason</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Lý do từ chối; có thể null.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>status</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Trạng thái xử lý. Xem flow và điều kiện của endpoint.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>returnType</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+FULL hoặc PARTIAL, được server tính theo số lượng còn đủ điều kiện.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>refundFee</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Phí hoàn cơ bản.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>extraFee</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Phụ phí.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>extraFeeNote</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Ghi chú phụ phí; có thể null.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>refundAmount</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Tiền hoàn; trên đơn hàng là tổng cộng các lần hoàn tất.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>currency</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Đơn vị tiền tệ.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>items</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object[]</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Danh sách item.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>subOrderId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ID item của đơn gốc.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>subOrderTrackId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mã tham chiếu item của đơn gốc.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>spu</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Mã sản phẩm.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>sku</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+SKU sản phẩm.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>type</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Loại sản phẩm: eSIM, SIM hoặc SIM_RECHARGE.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>returnType</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+FULL hoặc PARTIAL, được server tính theo số lượng còn đủ điều kiện.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>iccids</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string[]</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Danh sách ICCID. Với hoàn SIM vật lý, mảng này rỗng.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>quantity</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Số lượng.
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</div>
+
+</div>
+<div className="border-t dark:border-gray-100/10 mt-5">
+<div className="flex gap-2 items-center pt-4">
+<div className="flex-1 text-md font-bold">4xx/5xx Error</div>
+<code>application/json</code>
+<div className="px-2.5 py-1 text-xs bg-red-500 text-white rounded-[3px]">Error</div>
+</div>
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>timestamp</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>statusCode</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>errorCode</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>message</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</div>
+</div>
+</div>
+<div className="flex-1 min-w-0 order-1 2xl:order-2">
+<div className="flex items-center gap-2 mt-5 border-gray-200 dark:border-gray-600 border p-1 rounded-md">
+			<div className='px-3 py-1.5 text-xs text-white duration-150 bg-blue-500 rounded-[4px]'>GET</div>
+			<div className='flex-1'>
+				<code>/api/v1/return-requests/:id</code>
+			</div>
+			<CopyToClipboard value={`${process.env.NEXT_PUBLIC_PARTNERS_API_URL}/api/v1/return-requests/:id`} />
+		</div>
+		<div className='flex items-center mt-8'>
+
+			<h5 className='font-semibold tracking-tight text-slate-900 dark:text-slate-100 flex-1 text-lg'>Sample Request</h5>
+			<a  target="_blank" rel="noreferrer" className="text-brand" href={`${process.env.NEXT_PUBLIC_PARTNERS_API_URL}/api#/Return%20Requests/ReturnRequestController_orderDetails`}>Try it on Swagger</a>
+		</div>
+<CH.Code>
+```js Nodejs
+import axios from "axios";
+
+const response = await axios.request({
+  method: "GET",
+  url: "https://merchant.simplifytrip.com/api/v1/return-requests/6741ae68e65369e169a70757",
+  headers: {
+  "accept": "application/json",
+  "authorization": "Bearer sk_live_xxxxxxxxxxxxxxxxxx",
+  "x-api-key": "pk_live_xxxxxxxxxxxxxxxxxx"
+}
+});
+console.log(response.data);
+```
+```php PHP
+<?php
+require_once('vendor/autoload.php');
+
+$client = new \GuzzleHttp\Client();
+$response = $client->request('GET', 'https://merchant.simplifytrip.com/api/v1/return-requests/6741ae68e65369e169a70757', [
+  'headers' => [
+    'accept' => 'application/json',
+    'authorization' => 'Bearer sk_live_xxxxxxxxxxxxxxxxxx',
+    'x-api-key' => 'pk_live_xxxxxxxxxxxxxxxxxx',
+  ],
+]);
+echo $response->getBody();
+```
+```c# C#
+using RestSharp;
+
+var client = new RestClient("https://merchant.simplifytrip.com/api/v1/return-requests/6741ae68e65369e169a70757");
+var request = new RestRequest("", Method.Get);
+request.AddHeader("accept", "application/json");
+request.AddHeader("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx");
+request.AddHeader("x-api-key", "pk_live_xxxxxxxxxxxxxxxxxx");
+var response = await client.ExecuteAsync(request);
+Console.WriteLine(response.Content);
+```
+```java Java
+import java.net.URI;
+import java.net.http.*;
+
+class Example {
+  public static void main(String[] args) throws Exception {
+    HttpRequest request = HttpRequest.newBuilder()
+      .uri(URI.create("https://merchant.simplifytrip.com/api/v1/return-requests/6741ae68e65369e169a70757"))
+      .header("accept", "application/json")
+      .header("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx")
+      .header("x-api-key", "pk_live_xxxxxxxxxxxxxxxxxx")
+      .method("GET", HttpRequest.BodyPublishers.noBody())
+      .build();
+    var response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+    System.out.println(response.body());
+  }
+}
+```
+```go Go
+package main
+
+import (
+  "fmt"
+  "io"
+  "net/http"
+)
+
+func main() {
+  req, err := http.NewRequest("GET", "https://merchant.simplifytrip.com/api/v1/return-requests/6741ae68e65369e169a70757", nil)
+  if err != nil { panic(err) }
+  req.Header.Set("accept", "application/json")
+  req.Header.Set("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx")
+  req.Header.Set("x-api-key", "pk_live_xxxxxxxxxxxxxxxxxx")
+  res, err := http.DefaultClient.Do(req)
+  if err != nil { panic(err) }
+  defer res.Body.Close()
+  data, err := io.ReadAll(res.Body)
+  if err != nil { panic(err) }
+  fmt.Println(string(data))
+}
+```
+```bash Curl
+curl --request GET 'https://merchant.simplifytrip.com/api/v1/return-requests/6741ae68e65369e169a70757' \
+  --header 'Authorization: Bearer sk_live_xxxxxxxxxxxxxxxxxx' \
+  --header 'X-Api-Key: pk_live_xxxxxxxxxxxxxxxxxx'
+```
+</CH.Code>
+
+##### Sample Response
+
+<CH.Code>
+```json Success
+{
+  "id": "6741ae68e65369e169a70757",
+  "returnTrackId": "partner-return-001",
+  "orderId": "658441501843542",
+  "orderTrackId": "partner-order-001",
+  "createdAt": "2026-09-12T08:00:00.000Z",
+  "refundingAt": null,
+  "completedAt": null,
+  "canceledAt": null,
+  "rejectedAt": null,
+  "reason": "Customer requested a return",
+  "rejectionReason": null,
+  "status": "REQUESTED",
+  "returnType": "PARTIAL",
+  "currency": "VND",
+  "refundFee": 15000,
+  "extraFee": 0,
+  "extraFeeNote": null,
+  "refundAmount": 85000,
+  "items": [
+    {
+      "subOrderId": "6740ce7f9d04259159bc6401",
+      "subOrderTrackId": "partner-item-001",
+      "spu": "example-product",
+      "sku": "E23XY06GB08DFX",
+      "type": "eSIM",
+      "returnType": "PARTIAL",
+      "iccids": [
+        "8985200000000000001"
+      ],
+      "quantity": 1
+    }
+  ]
+}
+```
+```json Error
+{
+  "timestamp": 1789200000000,
+  "statusCode": 404,
+  "errorCode": "NOT_FOUND",
+  "message": "Không tìm thấy đơn hàng hoặc yêu cầu đủ điều kiện"
+}
+```
+</CH.Code>
+</div>
+</div>
+
+## Lỗi và HTTP status
+
+GET thành công trả HTTP 200; POST hiện dùng HTTP 201. Validation, `returnTrackId` trùng, item trùng, đơn quá hạn/đã hoàn hết, có yêu cầu đang xử lý, số lượng/ICCID không hợp lệ hoặc hủy yêu cầu khác `REQUESTED` trả 400. Đơn không tồn tại hoặc chưa `SUCCESS`, và yêu cầu hoàn trả không tồn tại trả 404.

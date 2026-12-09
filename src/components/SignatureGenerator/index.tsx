@@ -1,3 +1,5 @@
+'use client';
+
 /** --------------------------------------------------------
 * Author Tien Tran
 * Email tientran0019@gmail.com
@@ -11,7 +13,7 @@
 
 'use client';
 
-import { CopyToClipboard } from 'nextra/components';
+import CopyToClipboard from 'src/components/CopyToClipboard'
 import React from 'react';
 
 import hmacSHA256 from 'crypto-js/hmac-sha256';
@@ -123,7 +125,7 @@ const SignatureGenerator: React.FC<PropTypes> = () => {
 						placeholder="Enter your checksumKey"
 						value={checksumKey}
 						onChange={(e) => setChecksumKey(e.target.value)}
-						className="w-full pr-12 pl-3 py-2 bg-transparent outline-none border focus:border-green-800 rounded-lg"
+						className="w-full pr-12 pl-3 py-2 bg-transparent outline-hidden border focus:border-green-800 rounded-lg"
 					/>
 				</div>
 			</div >
@@ -137,7 +139,7 @@ const SignatureGenerator: React.FC<PropTypes> = () => {
 						value={data}
 						onChange={(e) => { setError(''); setData(e.target.value) }}
 						placeholder="Enter your data"
-						className="w-full pr-12 pl-3 py-2 bg-transparent outline-none border focus:border-green-800 rounded-lg"
+						className="w-full pr-12 pl-3 py-2 bg-transparent outline-hidden border focus:border-green-800 rounded-lg"
 					/>
 				</div>
 				{error && <p className="text-red-500 text-xs">{error}</p>}
@@ -147,13 +149,13 @@ const SignatureGenerator: React.FC<PropTypes> = () => {
 					Data Output
 				</label>
 				<div className="relative mt-2">
-					<CopyToClipboard className=" absolute right-1 border-0 top-1 active:text-gray-600" getValue={() => dataOutput} />
+					<CopyToClipboard className=" absolute right-1 border-0 top-1 active:text-gray-600" value={dataOutput} />
 					<textarea
 						rows={6}
 						value={dataOutput}
 						disabled
 						placeholder="Data for creating a Signature"
-						className="w-full pr-12 pl-3 py-2 bg-gray-1000 outline-none border rounded-lg"
+						className="w-full pr-12 pl-3 py-2 bg-gray-1000 outline-hidden border rounded-lg"
 					/>
 				</div>
 			</div >
@@ -162,11 +164,11 @@ const SignatureGenerator: React.FC<PropTypes> = () => {
 					Signature
 				</label>
 				<div className="relative mt-2">
-					<CopyToClipboard className=" absolute right-1 border-0 top-1 active:text-gray-600" getValue={() => signature} />
+					<CopyToClipboard className=" absolute right-1 border-0 top-1 active:text-gray-600" value={signature} />
 					<input
 						disabled
 						value={signature}
-						className="w-full pr-12 pl-3 py-2 bg-gray-1000 outline-none border rounded-lg"
+						className="w-full pr-12 pl-3 py-2 bg-gray-1000 outline-hidden border rounded-lg"
 					/>
 				</div>
 			</div >
@@ -178,7 +180,7 @@ const SignatureGenerator: React.FC<PropTypes> = () => {
 					<input
 						value={signatureCompare}
 						onChange={(e) => { setSignatureCompare(e.target.value) }}
-						className="w-full pr-12 pl-3 py-2 bg-transparent outline-none border focus:border-green-800 rounded-lg"
+						className="w-full pr-12 pl-3 py-2 bg-transparent outline-hidden border focus:border-green-800 rounded-lg"
 					/>
 				</div>
 			</div>

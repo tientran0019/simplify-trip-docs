@@ -1,0 +1,81 @@
+---
+asIndexPage: true
+title: API list
+---
+import { Anchor as Link, Table } from 'nextra/components'
+import CopyToClipboard from 'src/components/CopyToClipboard'
+import styles from '../../src/components/ApiReference/properties.module.css'
+import ReactJson from 'src/components/ObjectDisplay'
+import TocActiveParent from 'src/components/ApiReference/TocActiveParent'
+
+# Supported SimplifyTrip APIs
+
+SimplifyTrip APIs are built on [REST](https://en.wikipedia.org/wiki/REST). Endpoints use predictable resource-oriented URLs, accept request payloads, return [JSON](https://www.json.org/json-en.html), and use standard HTTP status codes.
+
+You can use SimplifyTrip APIs in **Test Mode** without affecting real data. The API key used in authentication determines whether the request runs in `LIVE_MODE` or `TEST_MODE`.
+
+## Authentication
+SimplifyTrip API uses API keys to authenticate requests. You can manage your API keys in <a href={process.env.NEXT_PUBLIC_PARTNERS_URL + '/developers'} className="underline" target='_blank'>API Keys Settings</a>.
+
+Test API keys start with `pk_test_`, live API keys start with `pk_live_`.
+
+Test secret keys start with `sk_test_`, live secret keys start with `sk_live_`.
+
+Keep keys secure. Do not expose API Key or Secret Key in public places such as GitHub or client-side code.
+
+All API requests must be made over HTTPS.
+
+## Base URL
+
+All current web services start with the base path below (`BASE_URL`):
+
+<div className="flex items-center gap-2 mt-5">
+	<strong>BASE_URL:</strong>{' '}
+	<a href={process.env.NEXT_PUBLIC_PARTNERS_API_URL + '/api'} target='_blank' rel='noopener noreferrer' className="no-underline">
+		<p
+			style={{
+			whiteSpace: 'nowrap',
+			overflowX: 'scroll',
+			textOverflow: 'initial',
+			display: { xs: 'inline-block', md: 'inline' },
+			height: '20px',
+			width: ['calc(100% - 48px)', 'calc(100% - 48px)', 'auto']
+			}}
+		>
+			 <code>{process.env.NEXT_PUBLIC_PARTNERS_API_URL}</code>
+		</p>
+	</a>
+	<CopyToClipboard value={`${process.env.NEXT_PUBLIC_PARTNERS_API_URL}`} />
+</div>
+
+Try with Swagger: <a href={process.env.NEXT_PUBLIC_PARTNERS_API_URL + '/api'} className="underline" target='_blank'>SimplifyTrip Open API</a>.
+
+## Requirements
+- **Api Key and Secret Key**
+
+	Every request to SimplifyTrip API MUST include Api Key and Secret Key in headers.
+
+```json
+X-Api-Key: "pk_live_xxxxxxxxxxxxxxxxxx"
+Authorization: "Bearer sk_live_xxxxxxxxxxxxxxxxxx"
+```
+
+- **Content Type**
+
+	The request content type MUST be `application/json`.
+
+```json
+Content-Type: "application/json"
+```
+
+- **Internationalization**
+
+	Multilingual support is available. It's not mandatory; English is the default. SimplifyTrip currently supports English (`en`) and Vietnamese (`vi`).
+
+```json
+X-Lang: "vi"
+```
+
+API_REFERENCE_SECTIONS
+
+<TocActiveParent />
