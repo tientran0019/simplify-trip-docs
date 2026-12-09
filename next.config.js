@@ -19,8 +19,6 @@ const chConfig = {
 }
 
 const withNextra = nextra({
-	theme: "nextra-theme-docs",
-	themeConfig: "./theme.config.tsx",
 	defaultShowCopyCode: true,
 	mdxOptions: {
 		remarkPlugins: [
@@ -36,17 +34,20 @@ const withNextra = nextra({
 export default withNextra({
 	webpack(config) {
 		config.module.rules.push({
-			test: /pages[\\/](en|vi)[\\/]api-list\.mdx$/,
+			test: /content[\\/](en|vi)[\\/]api-list\.mdx$/,
 			use: [path.resolve('src/api-list-dependencies.cjs')],
 		})
+		// Code Hike emits this import for interactive examples in server-rendered MDX.
+		config.resolve.alias['@code-hike/mdx/dist/components.cjs.js$'] =
+			path.resolve('src/components/CodeHike.tsx')
 		return config
 	},
 	i18n: {
 		locales: ['en', 'vi'],
 		defaultLocale: 'en',
 	},
-	eslint: {
-		ignoreDuringBuilds: true,
+	images: {
+		qualities: [75, 100],
 	},
 	typescript: {
 		ignoreBuildErrors: true,

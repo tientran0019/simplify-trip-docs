@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 const sectionIds = ['products', 'country', 'region', 'order', 'return-request', 'accounts', 'retrieve'];
@@ -11,7 +13,7 @@ function subscribe(listener: () => void) {
 	if (listeners.size === 1) {
 		const update = () => {
 			frame = 0;
-			const navbar = document.querySelector('.nextra-nav-container');
+			const navbar = document.querySelector('.nextra-navbar');
 			const readingLine = (navbar?.getBoundingClientRect().bottom ?? 64) + 40;
 			let next = '';
 			if (/^\/(en|vi)\/api-list\/?$/.test(window.location.pathname)) {

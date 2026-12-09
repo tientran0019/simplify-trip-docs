@@ -3,8 +3,8 @@ import type { Config } from 'tailwindcss';
 export default {
 	darkMode: "class",
 	content: [
-		"./theme.config.tsx",
-		'./pages/**/*.{js,jsx,ts,tsx,md,mdx}',
+		'./app/**/*.{js,jsx,ts,tsx}',
+		'./content/**/*.{js,jsx,ts,tsx,md,mdx}',
 		'./src/**/*.{js,jsx,ts,tsx,md,mdx}'
 	],
 	theme: {

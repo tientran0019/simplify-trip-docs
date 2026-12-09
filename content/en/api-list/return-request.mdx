@@ -1,0 +1,1940 @@
+---
+title: Return request API
+---
+import { Table } from 'nextra/components'
+import CopyToClipboard from 'src/components/CopyToClipboard'
+import styles from '../../../src/components/ApiReference/properties.module.css'
+
+<a className='mt-5 block whitespace-nowrap transition-colors font-medium text-gray-700 contrast-more:font-bold contrast-more:text-current dark:text-gray-100 contrast-more:dark:text-current'>API list</a>
+# Return request API
+
+
+
+All endpoints require `Authorization: Bearer <secretKey>` and `X-Api-Key: <publicKey>`. Every POST also requires `Content-Type: application/json` and `X-Signature`, calculated from the complete request body using your `checksumKey`. Recalculate the signature whenever the body changes. See [signature generation](/developers/signature). GET requests do not require `X-Signature`. Data is scoped to your institution and the API key’s test/live mode.
+
+<br />
+
+**Return flow**
+
+1. Read the [order details](/api-list/order#get-order-details-api) and select eligible items from a `SUCCESS` order.
+2. Create a return with a new `returnTrackId` and explicit `items`.
+3. A manual request starts at `REQUESTED`; 
+4. Poll the return details or process `RETURN_ORDER_UPDATE` [webhooks](/en/webhooks#return-request-payload). `REFUNDING` means processing; `COMPLETED` means the return has completed.
+5. Refresh order details to obtain cumulative returned quantities, refund amount and remaining total.
+
+
+<br />
+
+**Return request statuses**
+
+<Table rules="none" border={0} width="100%" className="border-0">
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0 w-[220px]"><code>`REQUESTED`</code></Table.Td>
+<Table.Td className="border-0"> 
+
+Waiting for review; may be canceled.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0 w-[220px]"><code>`REFUNDING`</code></Table.Td>
+<Table.Td className="border-0"> 
+
+Refund processing; cannot be canceled.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0 w-[220px]"><code>`COMPLETED`</code></Table.Td>
+<Table.Td className="border-0"> 
+
+Return completed. A positive refund creates a payment account credit transaction, processed asynchronously.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0 w-[220px]"><code>`REJECTED`</code></Table.Td>
+<Table.Td className="border-0"> 
+
+Rejected; inspect `rejectionReason`.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0 w-[220px]"><code>`CANCELED`</code></Table.Td>
+<Table.Td className="border-0"> 
+
+Canceled while awaiting review.
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+
+<br />
+
+**Eligibility**
+
+- Order and selected items must be `SUCCESS`, within 6 months of order creation, and belong to the same institution/mode.
+- Only one pending or refunding request may exist for an order at a time. A new request can be created once the previous request has reached the COMPLETED or CANCELED/REJECTED status.
+- Exclude quantities and ICCIDs already reserved or returned by requests other than `CANCELED`/`REJECTED`. eSIMs must also have return status `NONE`.
+- To return everything, explicitly include all remaining eligible quantities/ICCIDs. The server calculates `FULL` or `PARTIAL` against the remaining eligible units.
+
+<br />
+
+**Fees and processing**
+
+The current base fee is 15,000 VND per returned eSIM or physical SIM; SIM recharge has no base return fee. Each item’s initial refund is `max(unit price × returned quantity − return fee, 0)`. The request sums these amounts; an order with a non-positive total has request-level refund fee and amount set to zero. Review may add `extraFee` with `extraFeeNote`; use the API’s final `refundAmount` for reconciliation.
+
+The example returns one of two eSIMs priced at 100,000 VND each: base fee 15,000 VND, refund 85,000 VND. 
+## Create return request API
+
+<div className="grid grid-cols-1 2xl:grid-cols-2 gap-5 w-full">
+<div className="flex-1 min-w-0 order-2 2xl:order-1">
+
+##### Request Headers
+
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>X-Signature</code> - <span className="text-[10px] text-red-500">required</span></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+HMAC_SHA256 signature of the complete request body using checksumKey. See [signature generation](/developers/signature).
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</div>
+
+##### Request Body
+
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>returnTrackId</code> - <span className="text-[10px] text-red-500">required</span></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Required non-empty string, unique per institution and mode. It is separate from the original order’s `trackId`.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>orderId</code> - <span className="text-[10px] text-red-500">required</span></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Required non-empty string: SimplifyTrip order ID or original order `trackId`.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>reason</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Optional string.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>items</code> - <span className="text-[10px] text-red-500">required</span></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object[]</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Required array with at least one item. Include each order item once; do not submit both its ID and its tracking reference as separate entries.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>subOrderId</code> - <span className="text-[10px] text-red-500">required</span></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Required: `subOrderId` from creation, `items[].id` from order details, or the item’s `subTrackId`. Prefer the SimplifyTrip item ID.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>quantity</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+For physical `SIM`: positive integer, no more than the remaining eligible quantity.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>iccids</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string[]</code></Table.Td>
+<Table.Td className="border-0">
+
+
+For `eSIM` or `SIM_RECHARGE`: non-empty array of unique ICCID strings belonging to the item and still eligible. The server derives quantity from this array. For physical SIM, send quantity instead.
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</div>
+
+##### Responses
+
+<div>
+<div className="flex gap-2 items-center pt-4">
+<div className="flex-1 text-md font-bold">201 Created</div>
+<code>application/json</code>
+<div className="px-2.5 py-1 text-xs bg-green-500 text-white rounded-[3px]">Success</div>
+</div>
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>id</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+SimplifyTrip return request ID.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>returnTrackId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Your return tracking reference.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>orderId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+SimplifyTrip order ID.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>orderTrackId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Original order tracking reference.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>createdAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ISO timestamp; may be null if the event has not occurred.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>refundingAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ISO timestamp; may be null if the event has not occurred.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>completedAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ISO timestamp; may be null if the event has not occurred.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>canceledAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ISO timestamp; may be null if the event has not occurred.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>rejectedAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ISO timestamp; may be null if the event has not occurred.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>reason</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Request or cancellation reason; may be null.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>rejectionReason</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Rejection reason; may be null.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>status</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Processing status. See the flow and conditions for this endpoint.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>returnType</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+FULL or PARTIAL, calculated by the server against remaining eligible units.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>refundFee</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Base return fee.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>extraFee</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Extra fee.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>extraFeeNote</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Extra fee explanation; may be null.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>refundAmount</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Refund amount; on an order, the cumulative amount of completed refunds.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>currency</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Currency.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>items</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object[]</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Item list.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>subOrderId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Original order item ID.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>subOrderTrackId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Original order item tracking reference.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>spu</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Product ID.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>sku</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Product SKU.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>type</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Product type: eSIM, SIM or SIM_RECHARGE.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>returnType</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+FULL or PARTIAL, calculated by the server against remaining eligible units.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>iccids</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string[]</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ICCID list. Empty for physical SIM returns.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>quantity</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Quantity.
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</div>
+
+</div>
+<div className="border-t dark:border-gray-100/10 mt-5">
+<div className="flex gap-2 items-center pt-4">
+<div className="flex-1 text-md font-bold">4xx/5xx Error</div>
+<code>application/json</code>
+<div className="px-2.5 py-1 text-xs bg-red-500 text-white rounded-[3px]">Error</div>
+</div>
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>timestamp</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>statusCode</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>errorCode</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>message</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</div>
+</div>
+</div>
+<div className="flex-1 min-w-0 order-1 2xl:order-2">
+<div className="flex items-center gap-2 mt-5 border-gray-200 dark:border-gray-600 border p-1 rounded-md">
+			<div className='px-3 py-1.5 text-xs text-white duration-150 bg-green-500 rounded-[4px]'>POST</div>
+			<div className='flex-1'>
+				<code>/api/v1/return-requests</code>
+			</div>
+			<CopyToClipboard value={`${process.env.NEXT_PUBLIC_PARTNERS_API_URL}/api/v1/return-requests`} />
+		</div>
+		<div className='flex items-center mt-8'>
+
+			<h5 className='font-semibold tracking-tight text-slate-900 dark:text-slate-100 flex-1 text-lg'>Sample Request</h5>
+			<a  target="_blank" rel="noreferrer" className="text-brand" href={`${process.env.NEXT_PUBLIC_PARTNERS_API_URL}/api#/Return%20Requests/ReturnRequestController_orderReturn`}>Try it on Swagger</a>
+		</div>
+<CH.Code>
+```js Nodejs
+import axios from "axios";
+
+const response = await axios.request({
+  method: "POST",
+  url: "https://merchant.simplifytrip.com/api/v1/return-requests",
+  headers: {
+  "accept": "application/json",
+  "authorization": "Bearer sk_live_xxxxxxxxxxxxxxxxxx",
+  "x-api-key": "pk_live_xxxxxxxxxxxxxxxxxx",
+  "content-type": "application/json",
+  "x-signature": "REPLACE_WITH_SIGNATURE_FOR_THIS_BODY"
+},
+  data: {
+  "returnTrackId": "partner-return-001",
+  "orderId": "658441501843542",
+  "reason": "Customer requested a return",
+  "items": [
+    {
+      "subOrderId": "6740ce7f9d04259159bc6401",
+      "iccids": [
+        "8985200000000000001"
+      ]
+    }
+  ]
+}
+});
+console.log(response.data);
+```
+```php PHP
+<?php
+require_once('vendor/autoload.php');
+
+$client = new \GuzzleHttp\Client();
+$response = $client->request('POST', 'https://merchant.simplifytrip.com/api/v1/return-requests', [
+  'headers' => [
+    'accept' => 'application/json',
+    'authorization' => 'Bearer sk_live_xxxxxxxxxxxxxxxxxx',
+    'x-api-key' => 'pk_live_xxxxxxxxxxxxxxxxxx',
+    'content-type' => 'application/json',
+    'x-signature' => 'REPLACE_WITH_SIGNATURE_FOR_THIS_BODY',
+  ],
+  'body' => <<<'JSON'
+{
+  "returnTrackId": "partner-return-001",
+  "orderId": "658441501843542",
+  "reason": "Customer requested a return",
+  "items": [
+    {
+      "subOrderId": "6740ce7f9d04259159bc6401",
+      "iccids": [
+        "8985200000000000001"
+      ]
+    }
+  ]
+}
+JSON
+]);
+echo $response->getBody();
+```
+```c# C#
+using RestSharp;
+
+var client = new RestClient("https://merchant.simplifytrip.com/api/v1/return-requests");
+var request = new RestRequest("", Method.Post);
+request.AddHeader("accept", "application/json");
+request.AddHeader("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx");
+request.AddHeader("x-api-key", "pk_live_xxxxxxxxxxxxxxxxxx");
+request.AddHeader("content-type", "application/json");
+request.AddHeader("x-signature", "REPLACE_WITH_SIGNATURE_FOR_THIS_BODY");
+request.AddStringBody("{\"returnTrackId\": \"partner-return-001\", \"orderId\": \"658441501843542\", \"reason\": \"Customer requested a return\", \"items\": [{\"subOrderId\": \"6740ce7f9d04259159bc6401\", \"iccids\": [\"8985200000000000001\"]}]}", DataFormat.Json);
+var response = await client.ExecuteAsync(request);
+Console.WriteLine(response.Content);
+```
+```java Java
+import java.net.URI;
+import java.net.http.*;
+
+class Example {
+  public static void main(String[] args) throws Exception {
+    HttpRequest request = HttpRequest.newBuilder()
+      .uri(URI.create("https://merchant.simplifytrip.com/api/v1/return-requests"))
+      .header("accept", "application/json")
+      .header("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx")
+      .header("x-api-key", "pk_live_xxxxxxxxxxxxxxxxxx")
+      .header("content-type", "application/json")
+      .header("x-signature", "REPLACE_WITH_SIGNATURE_FOR_THIS_BODY")
+      .method("POST", HttpRequest.BodyPublishers.ofString("{\"returnTrackId\": \"partner-return-001\", \"orderId\": \"658441501843542\", \"reason\": \"Customer requested a return\", \"items\": [{\"subOrderId\": \"6740ce7f9d04259159bc6401\", \"iccids\": [\"8985200000000000001\"]}]}"))
+      .build();
+    var response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+    System.out.println(response.body());
+  }
+}
+```
+```go Go
+package main
+
+import (
+  "fmt"
+  "io"
+  "net/http"
+  "strings"
+)
+
+func main() {
+  req, err := http.NewRequest("POST", "https://merchant.simplifytrip.com/api/v1/return-requests", strings.NewReader(`{"returnTrackId": "partner-return-001", "orderId": "658441501843542", "reason": "Customer requested a return", "items": [{"subOrderId": "6740ce7f9d04259159bc6401", "iccids": ["8985200000000000001"]}]}`))
+  if err != nil { panic(err) }
+  req.Header.Set("accept", "application/json")
+  req.Header.Set("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx")
+  req.Header.Set("x-api-key", "pk_live_xxxxxxxxxxxxxxxxxx")
+  req.Header.Set("content-type", "application/json")
+  req.Header.Set("x-signature", "REPLACE_WITH_SIGNATURE_FOR_THIS_BODY")
+  res, err := http.DefaultClient.Do(req)
+  if err != nil { panic(err) }
+  defer res.Body.Close()
+  data, err := io.ReadAll(res.Body)
+  if err != nil { panic(err) }
+  fmt.Println(string(data))
+}
+```
+```bash Curl
+curl --request POST 'https://merchant.simplifytrip.com/api/v1/return-requests' \
+  --header 'Authorization: Bearer sk_live_xxxxxxxxxxxxxxxxxx' \
+  --header 'X-Api-Key: pk_live_xxxxxxxxxxxxxxxxxx' \
+  --header 'Content-Type: application/json' \
+  --header 'X-Signature: REPLACE_WITH_SIGNATURE_FOR_THIS_BODY' \
+  --data '{
+  "returnTrackId": "partner-return-001",
+  "orderId": "658441501843542",
+  "reason": "Customer requested a return",
+  "items": [
+    {
+      "subOrderId": "6740ce7f9d04259159bc6401",
+      "iccids": [
+        "8985200000000000001"
+      ]
+    }
+  ]
+}'
+```
+</CH.Code>
+
+##### Physical SIM body
+
+<CH.Code>
+```json SIM
+{
+  "returnTrackId": "partner-return-sim-001",
+  "orderId": "658441501843542",
+  "items": [
+    {
+      "subOrderId": "6740ce7f9d04259159bc6401",
+      "quantity": 1
+    }
+  ]
+}
+```
+</CH.Code>
+
+##### Sample Response
+
+<CH.Code>
+```json Success
+{
+  "id": "6741ae68e65369e169a70757",
+  "returnTrackId": "partner-return-001",
+  "orderId": "658441501843542",
+  "orderTrackId": "partner-order-001",
+  "createdAt": "2026-09-12T08:00:00.000Z",
+  "refundingAt": null,
+  "completedAt": null,
+  "canceledAt": null,
+  "rejectedAt": null,
+  "reason": "Customer requested a return",
+  "rejectionReason": null,
+  "status": "REQUESTED",
+  "returnType": "PARTIAL",
+  "refundFee": 15000,
+  "extraFee": 0,
+  "extraFeeNote": null,
+  "refundAmount": 85000,
+  "currency": "VND",
+  "items": [
+    {
+      "subOrderId": "6740ce7f9d04259159bc6401",
+      "subOrderTrackId": "partner-item-001",
+      "spu": "example-product",
+      "sku": "E23XY06GB08DFX",
+      "type": "eSIM",
+      "returnType": "PARTIAL",
+      "iccids": [
+        "8985200000000000001"
+      ],
+      "quantity": 1
+    }
+  ]
+}
+```
+```json Error
+{
+  "timestamp": 1789200000000,
+  "statusCode": 404,
+  "errorCode": "NOT_FOUND",
+  "message": "No eligible order or return request found"
+}
+```
+</CH.Code>
+</div>
+</div>
+
+## Cancel refund request API
+
+Send required string `returnId`, containing either the SimplifyTrip return ID or your `returnTrackId`. Only `REQUESTED` can be canceled. This endpoint also requires a signature of the cancel body.
+
+<div className="grid grid-cols-1 2xl:grid-cols-2 gap-5 w-full">
+<div className="flex-1 min-w-0 order-2 2xl:order-1">
+
+##### Request Headers
+
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>X-Signature</code> - <span className="text-[10px] text-red-500">required</span></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+HMAC_SHA256 signature of the complete request body using checksumKey. See [signature generation](/developers/signature).
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</div>
+
+##### Request Body
+
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>returnId</code> - <span className="text-[10px] text-red-500">required</span></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+SimplifyTrip return ID or your returnTrackId.
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</div>
+
+Returns the same response schema with `status: CANCELED` and `canceledAt` populated. It clears the order’s pending/refunding flags and releases the selected eSIMs for later requests. It does not cancel the original order or complete a refund.
+
+##### Responses
+
+<div>
+<div className="flex gap-2 items-center pt-4">
+<div className="flex-1 text-md font-bold">201 Created</div>
+<code>application/json</code>
+<div className="px-2.5 py-1 text-xs bg-green-500 text-white rounded-[3px]">Success</div>
+</div>
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>id</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+SimplifyTrip return request ID.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>returnTrackId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Your return tracking reference.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>orderId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+SimplifyTrip order ID.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>orderTrackId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Original order tracking reference.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>createdAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ISO timestamp; may be null if the event has not occurred.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>refundingAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ISO timestamp; may be null if the event has not occurred.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>completedAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ISO timestamp; may be null if the event has not occurred.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>canceledAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ISO timestamp; may be null if the event has not occurred.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>rejectedAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ISO timestamp; may be null if the event has not occurred.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>reason</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Request or cancellation reason; may be null.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>rejectionReason</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Rejection reason; may be null.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>status</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Processing status. See the flow and conditions for this endpoint.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>returnType</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+FULL or PARTIAL, calculated by the server against remaining eligible units.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>refundFee</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Base return fee.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>extraFee</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Extra fee.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>extraFeeNote</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Extra fee explanation; may be null.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>refundAmount</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Refund amount; on an order, the cumulative amount of completed refunds.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>currency</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Currency.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>items</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object[]</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Item list.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>subOrderId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Original order item ID.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>subOrderTrackId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Original order item tracking reference.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>spu</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Product ID.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>sku</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Product SKU.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>type</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Product type: eSIM, SIM or SIM_RECHARGE.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>returnType</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+FULL or PARTIAL, calculated by the server against remaining eligible units.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>iccids</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string[]</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ICCID list. Empty for physical SIM returns.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>quantity</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Quantity.
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</div>
+
+</div>
+<div className="border-t dark:border-gray-100/10 mt-5">
+<div className="flex gap-2 items-center pt-4">
+<div className="flex-1 text-md font-bold">4xx/5xx Error</div>
+<code>application/json</code>
+<div className="px-2.5 py-1 text-xs bg-red-500 text-white rounded-[3px]">Error</div>
+</div>
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>timestamp</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>statusCode</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>errorCode</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>message</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</div>
+</div>
+</div>
+<div className="flex-1 min-w-0 order-1 2xl:order-2">
+<div className="flex items-center gap-2 mt-5 border-gray-200 dark:border-gray-600 border p-1 rounded-md">
+			<div className='px-3 py-1.5 text-xs text-white duration-150 bg-green-500 rounded-[4px]'>POST</div>
+			<div className='flex-1'>
+				<code>/api/v1/return-requests/cancel</code>
+			</div>
+			<CopyToClipboard value={`${process.env.NEXT_PUBLIC_PARTNERS_API_URL}/api/v1/return-requests/cancel`} />
+		</div>
+		<div className='flex items-center mt-8'>
+
+			<h5 className='font-semibold tracking-tight text-slate-900 dark:text-slate-100 flex-1 text-lg'>Sample Request</h5>
+			<a  target="_blank" rel="noreferrer" className="text-brand" href={`${process.env.NEXT_PUBLIC_PARTNERS_API_URL}/api#/Return%20Requests/ReturnRequestController_orderReturnCancel`}>Try it on Swagger</a>
+		</div>
+<CH.Code>
+```js Nodejs
+import axios from "axios";
+
+const response = await axios.request({
+  method: "POST",
+  url: "https://merchant.simplifytrip.com/api/v1/return-requests/cancel",
+  headers: {
+  "accept": "application/json",
+  "authorization": "Bearer sk_live_xxxxxxxxxxxxxxxxxx",
+  "x-api-key": "pk_live_xxxxxxxxxxxxxxxxxx",
+  "content-type": "application/json",
+  "x-signature": "REPLACE_WITH_SIGNATURE_FOR_THIS_BODY"
+},
+data: {
+  "returnId": "6741ae68e65369e169a70757"
+}
+});
+console.log(response.data);
+```
+```php PHP
+<?php
+require_once('vendor/autoload.php');
+
+$client = new \GuzzleHttp\Client();
+$response = $client->request('POST', 'https://merchant.simplifytrip.com/api/v1/return-requests/cancel', [
+  'headers' => [
+    'accept' => 'application/json',
+    'authorization' => 'Bearer sk_live_xxxxxxxxxxxxxxxxxx',
+    'x-api-key' => 'pk_live_xxxxxxxxxxxxxxxxxx',
+    'content-type' => 'application/json',
+    'x-signature' => 'REPLACE_WITH_SIGNATURE_FOR_THIS_BODY',
+  ],
+  'body' => <<<'JSON'
+{
+  "returnId": "6741ae68e65369e169a70757"
+}
+JSON
+]);
+echo $response->getBody();
+```
+```c# C#
+using RestSharp;
+
+var client = new RestClient("https://merchant.simplifytrip.com/api/v1/return-requests/cancel");
+var request = new RestRequest("", Method.Post);
+request.AddHeader("accept", "application/json");
+request.AddHeader("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx");
+request.AddHeader("x-api-key", "pk_live_xxxxxxxxxxxxxxxxxx");
+request.AddHeader("content-type", "application/json");
+request.AddHeader("x-signature", "REPLACE_WITH_SIGNATURE_FOR_THIS_BODY");
+request.AddStringBody("{\"returnId\": \"6741ae68e65369e169a70757\"}", DataFormat.Json);
+var response = await client.ExecuteAsync(request);
+Console.WriteLine(response.Content);
+```
+```java Java
+import java.net.URI;
+import java.net.http.*;
+
+class Example {
+  public static void main(String[] args) throws Exception {
+    HttpRequest request = HttpRequest.newBuilder()
+      .uri(URI.create("https://merchant.simplifytrip.com/api/v1/return-requests/cancel"))
+      .header("accept", "application/json")
+      .header("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx")
+      .header("x-api-key", "pk_live_xxxxxxxxxxxxxxxxxx")
+      .header("content-type", "application/json")
+      .header("x-signature", "REPLACE_WITH_SIGNATURE_FOR_THIS_BODY")
+      .method("POST", HttpRequest.BodyPublishers.ofString("{\"returnId\": \"6741ae68e65369e169a70757\"}"))
+      .build();
+    var response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+    System.out.println(response.body());
+  }
+}
+```
+```go Go
+package main
+
+import (
+  "fmt"
+  "io"
+  "net/http"
+  "strings"
+)
+
+func main() {
+  req, err := http.NewRequest("POST", "https://merchant.simplifytrip.com/api/v1/return-requests/cancel", strings.NewReader(`{"returnId": "6741ae68e65369e169a70757"}`))
+  if err != nil { panic(err) }
+  req.Header.Set("accept", "application/json")
+  req.Header.Set("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx")
+  req.Header.Set("x-api-key", "pk_live_xxxxxxxxxxxxxxxxxx")
+  req.Header.Set("content-type", "application/json")
+  req.Header.Set("x-signature", "REPLACE_WITH_SIGNATURE_FOR_THIS_BODY")
+  res, err := http.DefaultClient.Do(req)
+  if err != nil { panic(err) }
+  defer res.Body.Close()
+  data, err := io.ReadAll(res.Body)
+  if err != nil { panic(err) }
+  fmt.Println(string(data))
+}
+```
+```bash Curl
+curl --request POST 'https://merchant.simplifytrip.com/api/v1/return-requests/cancel' \
+  --header 'Authorization: Bearer sk_live_xxxxxxxxxxxxxxxxxx' \
+  --header 'X-Api-Key: pk_live_xxxxxxxxxxxxxxxxxx' \
+  --header 'Content-Type: application/json' \
+  --header 'X-Signature: REPLACE_WITH_SIGNATURE_FOR_THIS_BODY' \
+  --data '{
+  "returnId": "6741ae68e65369e169a70757"
+}'
+```
+</CH.Code>
+
+##### Sample Response
+
+<CH.Code>
+```json Success
+{
+  "id": "6741ae68e65369e169a70757",
+  "returnTrackId": "partner-return-001",
+  "orderId": "658441501843542",
+  "orderTrackId": "partner-order-001",
+  "createdAt": "2026-09-12T08:00:00.000Z",
+  "refundingAt": null,
+  "completedAt": null,
+  "canceledAt": "2026-09-12T08:01:00.000Z",
+  "rejectedAt": null,
+  "reason": "Customer requested a return",
+  "rejectionReason": null,
+  "status": "CANCELED",
+  "returnType": "PARTIAL",
+  "refundFee": 15000,
+  "extraFee": 0,
+  "extraFeeNote": null,
+  "refundAmount": 85000,
+  "currency": "VND",
+  "items": [
+    {
+      "subOrderId": "6740ce7f9d04259159bc6401",
+      "subOrderTrackId": "partner-item-001",
+      "spu": "example-product",
+      "sku": "E23XY06GB08DFX",
+      "type": "eSIM",
+      "returnType": "PARTIAL",
+      "iccids": [
+        "8985200000000000001"
+      ],
+      "quantity": 1
+    }
+  ]
+}
+```
+```json Error
+{
+  "timestamp": 1789200000000,
+  "statusCode": 404,
+  "errorCode": "NOT_FOUND",
+  "message": "No eligible order or return request found"
+}
+```
+</CH.Code>
+</div>
+</div>
+
+## Get refund request details API
+
+Use `returnId` or `returnTrackId`. Returns the same schema as creation, with the latest status, fees and timestamps. After a create timeout or duplicate-reference error, query this endpoint using the existing reference before deciding to create another request.
+
+<div className="grid grid-cols-1 2xl:grid-cols-2 gap-5 w-full">
+<div className="flex-1 min-w-0 order-2 2xl:order-1">
+
+##### Path Parameters
+
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>id</code> - <span className="text-[10px] text-red-500">required</span></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+The request’s returnId or returnTrackId.
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</div>
+
+
+
+##### Responses
+
+<div>
+<div className="flex gap-2 items-center pt-4">
+<div className="flex-1 text-md font-bold">200 OK</div>
+<code>application/json</code>
+<div className="px-2.5 py-1 text-xs bg-green-500 text-white rounded-[3px]">Success</div>
+</div>
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>id</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+SimplifyTrip return request ID.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>returnTrackId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Your return tracking reference.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>orderId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+SimplifyTrip order ID.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>orderTrackId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Original order tracking reference.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>createdAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ISO timestamp; may be null if the event has not occurred.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>refundingAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ISO timestamp; may be null if the event has not occurred.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>completedAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ISO timestamp; may be null if the event has not occurred.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>canceledAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ISO timestamp; may be null if the event has not occurred.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>rejectedAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">datetime &#124; null</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ISO timestamp; may be null if the event has not occurred.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>reason</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Request or cancellation reason; may be null.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>rejectionReason</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Rejection reason; may be null.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>status</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Processing status. See the flow and conditions for this endpoint.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>returnType</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+FULL or PARTIAL, calculated by the server against remaining eligible units.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>refundFee</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Base return fee.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>extraFee</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Extra fee.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>extraFeeNote</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Extra fee explanation; may be null.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>refundAmount</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Refund amount; on an order, the cumulative amount of completed refunds.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>currency</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Currency.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>items</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object[]</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Item list.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>subOrderId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Original order item ID.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>subOrderTrackId</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Original order item tracking reference.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>spu</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Product ID.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>sku</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Product SKU.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>type</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Product type: eSIM, SIM or SIM_RECHARGE.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>returnType</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+FULL or PARTIAL, calculated by the server against remaining eligible units.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>iccids</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string[]</code></Table.Td>
+<Table.Td className="border-0">
+
+
+ICCID list. Empty for physical SIM returns.
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>quantity</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+Quantity.
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</div>
+
+</div>
+<div className="border-t dark:border-gray-100/10 mt-5">
+<div className="flex gap-2 items-center pt-4">
+<div className="flex-1 text-md font-bold">4xx/5xx Error</div>
+<code>application/json</code>
+<div className="px-2.5 py-1 text-xs bg-red-500 text-white rounded-[3px]">Error</div>
+</div>
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>timestamp</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>statusCode</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">
+
+
+
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>errorCode</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+
+
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>message</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">
+
+
+
+
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</div>
+</div>
+</div>
+<div className="flex-1 min-w-0 order-1 2xl:order-2">
+<div className="flex items-center gap-2 mt-5 border-gray-200 dark:border-gray-600 border p-1 rounded-md">
+			<div className='px-3 py-1.5 text-xs text-white duration-150 bg-blue-500 rounded-[4px]'>GET</div>
+			<div className='flex-1'>
+				<code>/api/v1/return-requests/:id</code>
+			</div>
+			<CopyToClipboard value={`${process.env.NEXT_PUBLIC_PARTNERS_API_URL}/api/v1/return-requests/:id`} />
+		</div>
+		<div className='flex items-center mt-8'>
+
+			<h5 className='font-semibold tracking-tight text-slate-900 dark:text-slate-100 flex-1 text-lg'>Sample Request</h5>
+			<a  target="_blank" rel="noreferrer" className="text-brand" href={`${process.env.NEXT_PUBLIC_PARTNERS_API_URL}/api#/Return%20Requests/ReturnRequestController_orderDetails`}>Try it on Swagger</a>
+		</div>
+<CH.Code>
+```js Nodejs
+import axios from "axios";
+
+const response = await axios.request({
+  method: "GET",
+  url: "https://merchant.simplifytrip.com/api/v1/return-requests/6741ae68e65369e169a70757",
+  headers: {
+  "accept": "application/json",
+  "authorization": "Bearer sk_live_xxxxxxxxxxxxxxxxxx",
+  "x-api-key": "pk_live_xxxxxxxxxxxxxxxxxx"
+}
+});
+console.log(response.data);
+```
+```php PHP
+<?php
+require_once('vendor/autoload.php');
+
+$client = new \GuzzleHttp\Client();
+$response = $client->request('GET', 'https://merchant.simplifytrip.com/api/v1/return-requests/6741ae68e65369e169a70757', [
+  'headers' => [
+    'accept' => 'application/json',
+    'authorization' => 'Bearer sk_live_xxxxxxxxxxxxxxxxxx',
+    'x-api-key' => 'pk_live_xxxxxxxxxxxxxxxxxx',
+  ],
+]);
+echo $response->getBody();
+```
+```c# C#
+using RestSharp;
+
+var client = new RestClient("https://merchant.simplifytrip.com/api/v1/return-requests/6741ae68e65369e169a70757");
+var request = new RestRequest("", Method.Get);
+request.AddHeader("accept", "application/json");
+request.AddHeader("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx");
+request.AddHeader("x-api-key", "pk_live_xxxxxxxxxxxxxxxxxx");
+var response = await client.ExecuteAsync(request);
+Console.WriteLine(response.Content);
+```
+```java Java
+import java.net.URI;
+import java.net.http.*;
+
+class Example {
+  public static void main(String[] args) throws Exception {
+    HttpRequest request = HttpRequest.newBuilder()
+      .uri(URI.create("https://merchant.simplifytrip.com/api/v1/return-requests/6741ae68e65369e169a70757"))
+      .header("accept", "application/json")
+      .header("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx")
+      .header("x-api-key", "pk_live_xxxxxxxxxxxxxxxxxx")
+      .method("GET", HttpRequest.BodyPublishers.noBody())
+      .build();
+    var response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+    System.out.println(response.body());
+  }
+}
+```
+```go Go
+package main
+
+import (
+  "fmt"
+  "io"
+  "net/http"
+)
+
+func main() {
+  req, err := http.NewRequest("GET", "https://merchant.simplifytrip.com/api/v1/return-requests/6741ae68e65369e169a70757", nil)
+  if err != nil { panic(err) }
+  req.Header.Set("accept", "application/json")
+  req.Header.Set("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx")
+  req.Header.Set("x-api-key", "pk_live_xxxxxxxxxxxxxxxxxx")
+  res, err := http.DefaultClient.Do(req)
+  if err != nil { panic(err) }
+  defer res.Body.Close()
+  data, err := io.ReadAll(res.Body)
+  if err != nil { panic(err) }
+  fmt.Println(string(data))
+}
+```
+```bash Curl
+curl --request GET 'https://merchant.simplifytrip.com/api/v1/return-requests/6741ae68e65369e169a70757' \
+  --header 'Authorization: Bearer sk_live_xxxxxxxxxxxxxxxxxx' \
+  --header 'X-Api-Key: pk_live_xxxxxxxxxxxxxxxxxx'
+```
+</CH.Code>
+
+##### Sample Response
+
+<CH.Code>
+```json Success
+{
+  "id": "6741ae68e65369e169a70757",
+  "returnTrackId": "partner-return-001",
+  "orderId": "658441501843542",
+  "orderTrackId": "partner-order-001",
+  "createdAt": "2026-09-12T08:00:00.000Z",
+  "refundingAt": null,
+  "completedAt": null,
+  "canceledAt": null,
+  "rejectedAt": null,
+  "reason": "Customer requested a return",
+  "rejectionReason": null,
+  "status": "REQUESTED",
+  "returnType": "PARTIAL",
+  "refundFee": 15000,
+  "extraFee": 0,
+  "extraFeeNote": null,
+  "refundAmount": 85000,
+  "currency": "VND",
+  "items": [
+    {
+      "subOrderId": "6740ce7f9d04259159bc6401",
+      "subOrderTrackId": "partner-item-001",
+      "spu": "example-product",
+      "sku": "E23XY06GB08DFX",
+      "type": "eSIM",
+      "returnType": "PARTIAL",
+      "iccids": [
+        "8985200000000000001"
+      ],
+      "quantity": 1
+    }
+  ]
+}
+```
+```json Error
+{
+  "timestamp": 1789200000000,
+  "statusCode": 404,
+  "errorCode": "NOT_FOUND",
+  "message": "No eligible order or return request found"
+}
+```
+</CH.Code>
+</div>
+</div>
+
+## Errors and HTTP status
+
+GET succeeds with HTTP 200; POST currently uses HTTP 201. Validation, duplicate `returnTrackId`, duplicate items, expired/fully returned orders, an existing active request, unavailable quantities/ICCIDs or canceling a non-`REQUESTED` request return 400. A missing or non-`SUCCESS` order and a missing return request return 404.

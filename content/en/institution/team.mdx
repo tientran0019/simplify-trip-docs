@@ -1,0 +1,72 @@
+---
+title: Team management
+---
+
+import { Callout, Table, Steps } from 'nextra/components'
+
+# Manage institution members
+An institution can have multiple members with different roles. To manage your members, go to <a href={process.env.NEXT_PUBLIC_PARTNERS_URL + '/team'} className="underline" target='_blank'>Team management</a>.
+
+<Callout>
+ 	Only users with `Owner` or `Administrator` role can perform the actions below.
+</Callout>
+
+## Add member
+
+<Steps>
+#### Start
+Click `Add member` to begin.
+
+<div className="my-5">
+	<img src="/screenshots/team-add.png" width="100%" />
+</div>
+
+#### Enter information
+Enter the email address of the member you want to add.
+
+<Callout>
+ 	Make sure the email is correct. An invitation email is sent to that address.
+</Callout>
+
+If the invited member does not have a SimplifyTrip account, SimplifyTrip creates one automatically and includes login credentials in the invitation email.
+
+#### Choose role
+The member role can be changed later.
+
+Available roles:
+
+<Table className='my-5'>
+  <thead>
+    <Table.Tr>
+      <Table.Th>Role</Table.Th>
+      <Table.Th>Description</Table.Th>
+    </Table.Tr>
+  </thead>
+  <tbody>
+    <Table.Tr>
+      <Table.Td>Administrator</Table.Td>
+      <Table.Td>For users who need account-owner-like access. This role can view and manage almost everything.</Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td>Developer</Table.Td>
+      <Table.Td>For engineers setting up SimplifyTrip integrations. This role can access sensitive keys and most SimplifyTrip resources.</Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td>Accountant</Table.Td>
+      <Table.Td>For users handling debt payment, payment account top-up, payment account management, reporting, and data export.</Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td>Viewer</Table.Td>
+      <Table.Td>For read-only users who need to view payments, balances, linked accounts, reports, and exported data.</Table.Td>
+    </Table.Tr>
+  </tbody>
+</Table>
+
+Owner has full permissions in the institution. Owner is a special administrator role that can perform all actions, including institution closure. The institution creator is assigned as Owner by default. Only Owner can assign the Owner role to other members.
+
+#### Submit
+SimplifyTrip sends an invitation email to the member. If they do not receive it, you can resend the invitation anytime.
+</Steps>
+
+## Remove member
+Administrators can remove any member except members with the `Owner` role.

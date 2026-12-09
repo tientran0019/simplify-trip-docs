@@ -65,3 +65,5 @@ pnpm-debug.log*
 messages/*.d.json.ts
 
 .sentryclirc
+
+/public/_pagefind/

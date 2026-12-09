@@ -40,7 +40,7 @@ function normalizeIncludedJsx(node) {
 export default function remarkApiList() {
 	return async (tree, file) => {
 		const filename = file.path && path.resolve(file.path)
-		if (!['en', 'vi'].some(locale => filename === path.resolve(`pages/${locale}/api-list.mdx`))) return
+		if (!['en', 'vi'].some(locale => filename === path.resolve(`content/${locale}/api-list.mdx`))) return
 
 		const marker = tree.children.findIndex(node =>
 			node.type === 'paragraph' && node.children.length === 1 &&

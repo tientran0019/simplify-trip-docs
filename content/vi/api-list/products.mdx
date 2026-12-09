@@ -1,0 +1,2164 @@
+---
+title: Api Products
+---
+import { Anchor as Link, Table } from 'nextra/components'
+import CopyToClipboard from 'src/components/CopyToClipboard'
+import styles from '../../../src/components/ApiReference/properties.module.css'
+
+<a className='mt-5 block whitespace-nowrap transition-colors font-medium text-gray-700 contrast-more:font-bold contrast-more:text-current dark:text-gray-100 contrast-more:dark:text-current'>Danh sách APIs</a>
+
+# Api mặt hàng
+
+Mọi endpoint yêu cầu `Authorization: Bearer <secretKey>` và `X-Api-Key: <publicKey>`. Mọi POST còn yêu cầu `Content-Type: application/json` và `X-Signature`, tính từ toàn bộ request body bằng `checksumKey`. Phải tính lại chữ ký khi thay đổi body. Xem [cách tạo chữ ký](/developers/signature). GET không yêu cầu `X-Signature`. Dữ liệu được giới hạn theo tổ chức và chế độ test/live của API key.
+
+## Api lấy danh sách các mặt hàng
+Trả về danh sách tất cả các mặt hàng do SimplifyTrip phân phối
+<div className="grid grid-cols-1 2xl:grid-cols-2 gap-5 w-full">
+	<div className='flex-1 min-w-0 order-2 2xl:order-1'>
+	##### Query Parameters
+	<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+	<tbody>
+		<Table.Tr className='border-0 !bg-inherit'>
+			<Table.Td className='border-0'><code>type</code></Table.Td>
+			<Table.Td className='border-0'><code className='text-red-500 text-xs'>`string`</code></Table.Td>
+<Table.Td className="border-0">
+
+				`eSIM | SIM | SIM_RECHARGE`
+				Loại sản phẩm mà bạn muốn lọc, bỏ trống để lấy tất cả
+			</Table.Td>
+		</Table.Tr>
+		<Table.Tr className='border-0 !bg-inherit'>
+			<Table.Td className='border-0'><code>query</code></Table.Td>
+			<Table.Td className='border-0'><code className='text-red-500 text-xs'>`string`</code></Table.Td>
+<Table.Td className="border-0">
+
+
+				Từ khoá tìm kiếm theo tên, id, quốc gia hoặc khu vực...
+			</Table.Td>
+		</Table.Tr>
+		<Table.Tr className='border-0 !bg-inherit'>
+			<Table.Td className='border-0'><code>countryId</code></Table.Td>
+			<Table.Td className='border-0'><code className='text-red-500 text-xs'>`string`</code></Table.Td>
+<Table.Td className="border-0">
+
+
+				ID của quốc gia
+			</Table.Td>
+		</Table.Tr>
+		<Table.Tr className='border-0 !bg-inherit'>
+			<Table.Td className='border-0'><code>regionId</code></Table.Td>
+			<Table.Td className='border-0'><code className='text-red-500 text-xs'>`string`</code></Table.Td>
+<Table.Td className="border-0">
+
+
+				ID của khu vực
+			</Table.Td>
+		</Table.Tr>
+		<Table.Tr className='border-0 !bg-inherit'>
+			<Table.Td className='border-0'><code>take</code></Table.Td>
+			<Table.Td className='border-0'><code className='text-red-500 text-xs'>`number`</code></Table.Td>
+<Table.Td className="border-0">
+
+
+				Số lượng kết quả trả về cho một trang
+			</Table.Td>
+		</Table.Tr>
+		<Table.Tr className='border-0 !bg-inherit'>
+			<Table.Td className='border-0'><code>skip</code></Table.Td>
+			<Table.Td className='border-0'><code className='text-red-500 text-xs'>`number`</code></Table.Td>
+<Table.Td className="border-0">
+
+
+				Chỉ mục ban đầu để trả về kết quả.
+			</Table.Td>
+		</Table.Tr>
+	</tbody>
+	</Table>
+</div>
+
+	##### Responses
+	<div className="flex gap-2 items-center pt-4">
+		<div className="flex-1 text-md font-bold">200 OK </div>
+		<code>application/json</code>
+		<div className="px-2.5 py-1 text-xs bg-green-500 text-white rounded-[3px]">Success</div>
+	</div>
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+	<tbody>
+		<Table.Tr className='border-0 !bg-inherit'>
+			<Table.Td className='border-0'><code>total - <span className="text-[10px] text-red-500">required</span></code></Table.Td>
+			<Table.Td className='border-0'><code className='text-red-500 text-xs'>`number`</code></Table.Td>
+<Table.Td className="border-0">
+
+			</Table.Td>
+		</Table.Tr>
+		<Table.Tr className='border-0 !bg-inherit'>
+			<Table.Td className='border-0'><code>take - <span className="text-[10px] text-red-500">required</span></code></Table.Td>
+			<Table.Td className='border-0'><code className='text-red-500 text-xs'>`number`</code></Table.Td>
+<Table.Td className="border-0">
+
+			</Table.Td>
+		</Table.Tr>
+		<Table.Tr className='border-0 !bg-inherit'>
+			<Table.Td className='border-0'><code>skip - <span className="text-[10px] text-red-500">required</span></code></Table.Td>
+			<Table.Td className='border-0'><code className='text-red-500 text-xs'>`number`</code></Table.Td>
+<Table.Td className="border-0">
+
+			</Table.Td>
+		</Table.Tr>
+		<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>items - <span className="text-[10px] text-red-500">required</span></code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object[]</code></Table.Td>
+<Table.Td className="border-0">Các phần tử trả về trong trang kết quả.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>spu</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Mã định danh mặt hàng (SPU).</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>createdAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Thời điểm tạo, định dạng ISO 8601.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>updatedAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Thời điểm cập nhật gần nhất, định dạng ISO 8601.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>name</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object</code></Table.Td>
+<Table.Td className="border-0">Tên theo ngôn ngữ.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>vi</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Việt.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>en</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Anh.</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>slug</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object</code></Table.Td>
+<Table.Td className="border-0">Slug mặt hàng theo ngôn ngữ.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>vi</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Việt.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>en</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Anh.</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>metadata</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object</code></Table.Td>
+<Table.Td className="border-0">Thông tin metadata của mặt hàng theo ngôn ngữ.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>vi</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Việt.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>en</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Anh.</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>type</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Loại mặt hàng: eSIM, SIM hoặc SIM_RECHARGE.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>thumbnail</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">URL ảnh đại diện.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>regions</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object[]</code></Table.Td>
+<Table.Td className="border-0">Các khu vực của mặt hàng.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>id</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Mã định danh.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>name</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object</code></Table.Td>
+<Table.Td className="border-0">Tên theo ngôn ngữ.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>vi</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Việt.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>en</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Anh.</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>thumbnail</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">URL ảnh đại diện.</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>countries</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object[]</code></Table.Td>
+<Table.Td className="border-0">Các quốc gia của mặt hàng.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>id</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Mã định danh.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>name</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object</code></Table.Td>
+<Table.Td className="border-0">Tên theo ngôn ngữ.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>vi</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Việt.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>en</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Anh.</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>mcc</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị MCC của quốc gia.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>mcc3</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị MCC3 của quốc gia.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>continent</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Châu lục của quốc gia.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>thumbnail</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">URL ảnh đại diện.</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</Table.Td>
+</Table.Tr>
+	</tbody>
+</Table>
+</div>
+<div className="border-t dark:border-gray-100/10 mt-5">
+		<div className="flex gap-2 items-center pt-4">
+			<div className="flex-1 text-md font-bold">4xx/5xx Error </div>
+			<code>application/json</code>
+			<div className="px-2.5 py-1 text-xs bg-red-500 text-white rounded-[3px]">Error</div>
+		</div>
+		<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+			<tbody>
+				<Table.Tr className='border-0 !bg-inherit'>
+					<Table.Td className='border-0'><code>timestamp</code></Table.Td>
+					<Table.Td className='border-0'><code className='text-red-500 text-xs'>`timestamp`</code></Table.Td>
+<Table.Td className="border-0">
+
+					</Table.Td>
+				</Table.Tr>
+				<Table.Tr className='border-0 !bg-inherit'>
+					<Table.Td className='border-0'><code>statusCode</code></Table.Td>
+					<Table.Td className='border-0'><code className='text-red-500 text-xs'>`number`</code></Table.Td>
+<Table.Td className="border-0">
+
+					</Table.Td>
+				</Table.Tr>
+				<Table.Tr className='border-0 !bg-inherit'>
+					<Table.Td className='border-0'><code>errorCode</code></Table.Td>
+					<Table.Td className='border-0'><code className='text-red-500 text-xs'>`string`</code></Table.Td>
+<Table.Td className="border-0">
+
+					</Table.Td>
+				</Table.Tr>
+				<Table.Tr className='border-0 !bg-inherit'>
+					<Table.Td className='border-0'><code>message</code></Table.Td>
+					<Table.Td className='border-0'><code className='text-red-500 text-xs'>`string`</code></Table.Td>
+<Table.Td className="border-0">
+
+					</Table.Td>
+				</Table.Tr>
+			</tbody>
+		</Table>
+</div>
+	</div>
+	</div>
+	<div className='flex-1 min-w-0 order-1 2xl:order-2'>
+		<div className="flex items-center gap-2 mt-5 border-gray-200 dark:border-gray-600 border p-1 rounded-md">
+			<div className='px-3 py-1.5 text-xs text-white duration-150 bg-blue-500 rounded-[4px]'>GET</div>
+			<div className='flex-1'>
+				<code>/api/v1/products</code>
+			</div>
+			<CopyToClipboard value={`${process.env.NEXT_PUBLIC_PARTNERS_API_URL}/api/v1/products`} />
+		</div>
+		<div className='flex items-center mt-8'>
+
+			<h5 className='font-semibold tracking-tight text-slate-900 dark:text-slate-100 flex-1 text-lg'>Sample Request</h5>
+			<a  target="_black" className="text-brand" href={`${process.env.NEXT_PUBLIC_PARTNERS_API_URL}/api#/Products/ProductsController_findAll`}>Try it on Swagger</a>
+		</div>
+<CH.Code>
+		```js Nodejs
+// Using axios
+		import axios from 'axios';
+
+		const options = {
+			method: 'GET',
+			url: 'https://merchant.simplifytrip.com/api/v1/products?take=10&skip=1',
+			headers: {
+				accept: 'application/json',
+				'content-type': 'application/json',
+				authorization: 'Bearer sk_live_xxxxxxxxxxxxxxxxxx',
+				'x-api-key': 'pk_live_xxxxxxxxxxxxxxxxxx',
+			}
+		};
+
+		axios
+			.request(options)
+			.then(res => console.log(res.data))
+			.catch(err => console.error(err));
+
+// Using fetch api
+const url = 'https://merchant.simplifytrip.com/api/v1/products?take=10&skip=1';
+		const options = {
+			method: 'GET',
+			headers: {
+				accept: 'application/json',
+				'content-type': 'application/json',
+				authorization: 'Bearer sk_live_xxxxxxxxxxxxxxxxxx',
+				'x-api-key': 'pk_live_xxxxxxxxxxxxxxxxxx',
+			}
+		};
+
+		fetch(url, options)
+			.then(res => res.json())
+			.then(json => console.log(json))
+			.catch(err => console.error(err));
+		```
+		```php PHP
+		<?php
+
+		$curl = curl_init();
+
+		curl_setopt_array($curl, [
+			CURLOPT_URL => "https://merchant.simplifytrip.com/api/v1/products?take=10&skip=1",
+			CURLOPT_RETURNTRANSFER => true,
+			CURLOPT_ENCODING => "",
+			CURLOPT_MAXREDIRS => 10,
+			CURLOPT_TIMEOUT => 30,
+			CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+			CURLOPT_CUSTOMREQUEST => "GET",
+			CURLOPT_HTTPHEADER => [
+				"accept: application/json",
+				"content-type: application/json",
+				"authorization: Bearer sk_live_xxxxxxxxxxxxxxxxxx",
+				"x-api-key: pk_live_xxxxxxxxxxxxxxxxxx",
+			],
+		]);
+
+		$response = curl_exec($curl);
+		$err = curl_error($curl);
+
+		curl_close($curl);
+
+		if ($err) {
+			echo "cURL Error #:" . $err;
+		} else {
+			echo $response;
+		}
+```
+```c# C#
+using RestSharp;
+
+
+var options = new RestClientOptions("https://merchant.simplifytrip.com/api/v1/products?take=10&skip=1");
+var client = new RestClient(options);
+var request = new RestRequest("");
+request.AddHeader("content-type", "application/json");
+request.AddHeader("accept", "application/json");
+request.AddHeader("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx");,
+request.AddHeader("x-api-key": "pk_live_xxxxxxxxxxxxxxxxxx",);,
+
+var response = await client.GetAsync(request);
+
+Console.WriteLine("{0}", response.Content);
+
+```
+```java Java
+HttpRequest request = HttpRequest.newBuilder()
+    .uri(URI.create("https://merchant.simplifytrip.com/api/v1/products?take=10&skip=1"))
+    .header("accept", "application/json")
+    .header("content-type", "application/json")
+    .header("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx"),
+    .header("x-api-key": "pk_live_xxxxxxxxxxxxxxxxxx"),
+    .method("GET", HttpRequest.BodyPublishers.noBody())
+    .build();
+
+HttpResponse<String> response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+System.out.println(response.body());
+```
+```go Go
+package main
+
+import (
+	"fmt"
+	"net/http"
+	"io"
+)
+
+func main() {
+
+	url := "https://merchant.simplifytrip.com/api/v1/products?take=10&skip=1"
+
+	req, _ := http.NewRequest("GET", url, nil)
+
+	req.Header.Add("accept", "application/json")
+	req.Header.Add("content-type", "application/json")
+	req.Header.Add("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx"),
+	req.Header.Add("x-api-key": "pk_live_xxxxxxxxxxxxxxxxxx"),
+
+	res, _ := http.DefaultClient.Do(req)
+
+	defer res.Body.Close()
+	body, _ := io.ReadAll(res.Body)
+
+	fmt.Println(string(body))
+
+}
+```
+```bash Curl
+curl -X 'GET' \
+  'https://merchant.simplifytrip.com/api/v1/products?skip=0&take=10' \
+  -H 'accept: application/json' \
+  -H 'content-type: application/json' \
+  -H 'Authorization: Bearer sk_live_xxxxxxxxxxxxxxxxxx' \
+  -H 'x-api-key: pk_live_xxxxxxxxxxxxxxxxxx'
+
+```
+</CH.Code>
+
+		##### Sample Response
+<CH.Code>
+```json
+{
+  "total": 100,
+  "skip": 0,
+  "take": 10,
+  "items": [
+    {
+      "spu": "EHKXY",
+      "createdAt": "2024-10-21T03:07:09.818Z",
+      "updatedAt": "2024-10-21T03:07:09.818Z",
+      "name": {
+        "vi": "eSIM HongKong, Macao tốc độ cao 4G, chỉ có data ",
+        "en": "eSIM HongKong, Macao 4G high speed, data only"
+      }, 
+	   "slug": {
+        "vi": "esim-trung-quoc-hongkong-macao-4g-chi-co-data",
+        "en": "esim-china-hongkong-macao-4g-data-only"
+      },
+	   "metadata": {
+        "vi": "<ul>\n    <li><strong>Nhà cung cấp:</strong> BC</li>\n    <li>Thời gian làm mới dung lượng: 00:00 - 24:00 (UTC+8)</li>\n    <li>Quét mã QR trước chuyến bay và bật Chuyển vùng dữ liệu khi đến nơi.</li>\n    <li>Hotspot: Hỗ trợ</li>\n <li><strong>Android:</strong> ❌ Không hỗ trợ TikTok</li>\n    <li><strong>iOS:</strong> ❌ Không hỗ trợ TikTok</li>\n    <li><strong>Phạm vi phủ sóng:</strong> Trung Quốc, Hongkong, Macao</li>\n    <li><strong>Nhà mạng:</strong> CSL,\tChina Telecom HK(CSL),ChinaTelecom (4G/5G)</li>\n    <li><strong>APN:</strong> CTExcel</li>\n    <li>Tốc độ giảm còn 384kbps sau khi sử dụng hết dung lượng tốc độ cao trong ngày.</li>\n    <li><strong>TikTok:</strong> Tắt Truy cập vị trí, Hoạt động trực tiếp và Cho phép theo dõi trước khi khởi hành. Nhà cung cấp không chịu trách nhiệm nếu chưa thực hiện các bước trên.</li>\n</ul>",
+        "en": "<ul>\n    <li><strong>Provider:</strong> BC</li>\n    <li>Data refresh time: 00:00 - 24:00 (UTC+8)</li>\n    <li>Scan the QR code before your flight and enable Data Roaming upon arrival.</li>\n    <li>Hotspot: Supported</li>\n    <li><strong>Android:</strong> ❌ TikTok not supported</li>\n    <li><strong>iOS:</strong> ❌ TikTok not supported</li>\n    <li><strong>Coverage:</strong> China, Hong Kong, Macau</li>\n    <li><strong>Network operators:</strong> CSL, China Telecom HK (CSL), China Telecom (4G/5G)</li>\n    <li><strong>APN:</strong> CTExcel</li>\n    <li>Speed reduced to 384kbps after using the daily high-speed data limit.</li>\n    <li><strong>TikTok:</strong> Turn off Location Access, Live Activities, and Allow Tracking before departure. The provider is not responsible if these steps are not followed.</li>\n</ul>"
+      },
+      "type": "eSIM",
+      "thumbnail": "https://awssimplifytrip.s3.ap-southeast-1.amazonaws.com/esim/esim-hongkong-macao.jpg",
+      "regions": [],
+      "countries": [
+        {
+          "id": "HK",
+          "name": {
+            "vi": "Hong Kong",
+            "en": "Hong Kong"
+          },
+          "thumbnail": "https://awssimplifytrip.s3.ap-southeast-1.amazonaws.com/flag/hongkong-flag.jpg",
+          "mcc": "HK",
+          "mcc3": "HKG",
+          "continent": "Asia"
+        },
+        {
+          "id": "MO",
+          "name": {
+            "vi": "Macau (China)",
+            "en": "Macau (China)"
+          },
+          "thumbnail": "https://op-flow-public.oss-cn-hangzhou.aliyuncs.com/module/country/aomen.png",
+          "mcc": "MO",
+          "mcc3": "MAC",
+          "continent": "Asia"
+        }
+      ] 
+    },
+	...
+  ]
+}
+		```
+		</CH.Code>
+
+	</div>
+</div>
+
+## Api lấy thông tin một mặt hàng
+Api lấy thông tin chi tiết một mặt hàng của SimplifyTrip thông qua slug hoặc spu
+<div className="grid grid-cols-1 2xl:grid-cols-2 gap-5 w-full">
+	<div className='flex-1 min-w-0 order-2 2xl:order-1'>
+	##### Path Parameters
+	<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+	<tbody>
+		<Table.Tr className='border-0 !bg-inherit'>
+			<Table.Td className='border-0'><code>spu</code> - <span className="text-[10px] text-red-500">required</span></Table.Td>
+			<Table.Td className='border-0'><code className='text-red-500 text-xs'>`string`</code></Table.Td>
+<Table.Td className="border-0">
+
+				slug hoặc spu lấy từ API get danh sách
+			</Table.Td>
+		</Table.Tr>
+	</tbody>
+	</Table>
+</div>
+
+	##### Responses
+	<div className="flex gap-2 items-center pt-4">
+		<div className="flex-1 text-md font-bold">200 OK </div>
+		<code>application/json</code>
+		<div className="px-2.5 py-1 text-xs bg-green-500 text-white rounded-[3px]">Success</div>
+	</div>
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>spu</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Mã định danh mặt hàng (SPU).</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>createdAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Thời điểm tạo, định dạng ISO 8601.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>updatedAt</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Thời điểm cập nhật gần nhất, định dạng ISO 8601.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>name</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object</code></Table.Td>
+<Table.Td className="border-0">Tên theo ngôn ngữ.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>vi</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Việt.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>en</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Anh.</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>slug</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object</code></Table.Td>
+<Table.Td className="border-0">Slug mặt hàng theo ngôn ngữ.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>vi</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Việt.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>en</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Anh.</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>metadata</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object</code></Table.Td>
+<Table.Td className="border-0">Thông tin metadata của mặt hàng theo ngôn ngữ.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>vi</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Việt.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>en</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Anh.</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>type</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Loại mặt hàng: eSIM, SIM hoặc SIM_RECHARGE.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>thumbnail</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">URL ảnh đại diện.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>regions</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object[]</code></Table.Td>
+<Table.Td className="border-0">Các khu vực của mặt hàng.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>id</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Mã định danh.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>name</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object</code></Table.Td>
+<Table.Td className="border-0">Tên theo ngôn ngữ.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>vi</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Việt.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>en</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Anh.</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>thumbnail</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">URL ảnh đại diện.</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>countries</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object[]</code></Table.Td>
+<Table.Td className="border-0">Các quốc gia của mặt hàng.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>id</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Mã định danh.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>name</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object</code></Table.Td>
+<Table.Td className="border-0">Tên theo ngôn ngữ.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>vi</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Việt.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>en</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Anh.</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>mcc</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị MCC của quốc gia.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>mcc3</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị MCC3 của quốc gia.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>continent</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Châu lục của quốc gia.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>thumbnail</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">URL ảnh đại diện.</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>variations</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object[]</code></Table.Td>
+<Table.Td className="border-0">Các biến thể của mặt hàng.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>sku</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Mã định danh biến thể (SKU).</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>name</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object</code></Table.Td>
+<Table.Td className="border-0">Tên theo ngôn ngữ.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>vi</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Việt.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>en</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Anh.</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>price</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">Giá của biến thể.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>currency</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Đơn vị tiền tệ.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>priceFloor</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">Giá sàn.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>discount</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">Giá trị giảm giá.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>highFlowSize</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">Dung lượng dữ liệu tốc độ cao.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>days</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">Thời hạn gói tính theo ngày.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>package</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Loại gói, ví dụ DAILY.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>data</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Mô tả dung lượng dữ liệu.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>throttleSpeed</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Tốc độ sau khi hết dung lượng tốc độ cao.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>smsCall</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Thông tin SMS và cuộc gọi.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>apn</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Tên điểm truy cập (APN).</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>pointContactType</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Loại điểm liên hệ.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>hotsPot</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">boolean</code></Table.Td>
+<Table.Td className="border-0">Có hỗ trợ chia sẻ hotspot hay không.</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</div>
+<div className="border-t dark:border-gray-100/10 mt-5">
+		<div className="flex gap-2 items-center pt-4">
+			<div className="flex-1 text-md font-bold">4xx/5xx Error </div>
+			<code>application/json</code>
+			<div className="px-2.5 py-1 text-xs bg-red-500 text-white rounded-[3px]">Error</div>
+		</div>
+		<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+			<tbody>
+				<Table.Tr className='border-0 !bg-inherit'>
+					<Table.Td className='border-0'><code>timestamp</code></Table.Td>
+					<Table.Td className='border-0'><code className='text-red-500 text-xs'>`timestamp`</code></Table.Td>
+<Table.Td className="border-0">
+
+					</Table.Td>
+				</Table.Tr>
+				<Table.Tr className='border-0 !bg-inherit'>
+					<Table.Td className='border-0'><code>statusCode</code></Table.Td>
+					<Table.Td className='border-0'><code className='text-red-500 text-xs'>`number`</code></Table.Td>
+<Table.Td className="border-0">
+
+					</Table.Td>
+				</Table.Tr>
+				<Table.Tr className='border-0 !bg-inherit'>
+					<Table.Td className='border-0'><code>errorCode</code></Table.Td>
+					<Table.Td className='border-0'><code className='text-red-500 text-xs'>`string`</code></Table.Td>
+<Table.Td className="border-0">
+
+					</Table.Td>
+				</Table.Tr>
+				<Table.Tr className='border-0 !bg-inherit'>
+					<Table.Td className='border-0'><code>message</code></Table.Td>
+					<Table.Td className='border-0'><code className='text-red-500 text-xs'>`string`</code></Table.Td>
+<Table.Td className="border-0">
+
+					</Table.Td>
+				</Table.Tr>
+			</tbody>
+		</Table>
+</div>
+	</div>
+	</div>
+	<div className='flex-1 min-w-0 order-1 2xl:order-2'>
+		<div className="flex items-center gap-2 mt-5 border-gray-200 dark:border-gray-600 border p-1 rounded-md">
+			<div className='px-3 py-1.5 text-xs text-white duration-150 bg-blue-500 rounded-[4px]'>GET</div>
+			<div className='flex-1'>
+				<code>/api/v1/products/:spu</code>
+			</div>
+			<CopyToClipboard value={`${process.env.NEXT_PUBLIC_PARTNERS_API_URL}/api/v1/products/:spu`} />
+		</div>
+		<div className='flex items-center mt-8'>
+
+			<h5 className='font-semibold tracking-tight text-slate-900 dark:text-slate-100 flex-1 text-lg'>Sample Request</h5>
+			<a  target="_black" className="text-brand" href={`${process.env.NEXT_PUBLIC_PARTNERS_API_URL}/api#/Products/ProductsController_findOne`}>Try it on Swagger</a>
+		</div>
+ <CH.Code>
+		```js Nodejs
+// Using axios
+		import axios from 'axios';
+
+		const options = {
+			method: 'GET',
+			url: 'https://merchant.simplifytrip.com/api/v1/products/EHKXY',
+			headers: {
+				accept: 'application/json',
+				'content-type': 'application/json',
+				authorization: 'Bearer sk_live_xxxxxxxxxxxxxxxxxx',
+				'x-api-key': 'pk_live_xxxxxxxxxxxxxxxxxx',
+			}
+		};
+
+		axios
+			.request(options)
+			.then(res => console.log(res.data))
+			.catch(err => console.error(err));
+
+// Using fetch api
+const url = 'https://merchant.simplifytrip.com/api/v1/products/EHKXY';
+		const options = {
+			method: 'GET',
+			headers: {
+				accept: 'application/json',
+				'content-type': 'application/json',
+				authorization: 'Bearer sk_live_xxxxxxxxxxxxxxxxxx',
+				'x-api-key': 'pk_live_xxxxxxxxxxxxxxxxxx',
+			}
+		};
+
+		fetch(url, options)
+			.then(res => res.json())
+			.then(json => console.log(json))
+	.catch(err => console.error(err));
+```
+```php PHP
+<?php
+require_once('vendor/autoload.php');
+
+$client = new \GuzzleHttp\Client();
+
+$response = $client->request('GET', 'https://merchant.simplifytrip.com/v1/products/EHKXY', [
+	'headers' => [
+		'accept' => 'application/json',
+		'content-type' => 'application/json',
+		'authorization' => 'Bearer sk_live_xxxxxxxxxxxxxxxxxx',
+		'x-api-key' => 'pk_live_xxxxxxxxxxxxxxxxxx',
+	],
+]);
+
+echo $response->getBody();
+```
+```c# C#
+using RestSharp;
+
+
+var options = new RestClientOptions("https://merchant.simplifytrip.com/api/v1/products/EHKXY");
+var client = new RestClient(options);
+var request = new RestRequest("");
+request.AddHeader("content-type", "application/json");
+request.AddHeader("accept", "application/json");
+request.AddHeader("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx");,
+request.AddHeader("x-api-key": "pk_live_xxxxxxxxxxxxxxxxxx");,
+
+var response = await client.GetAsync(request);
+
+Console.WriteLine("{0}", response.Content);
+
+```
+```java Java
+HttpRequest request = HttpRequest.newBuilder()
+    .uri(URI.create("https://merchant.simplifytrip.com/api/v1/products/EHKXY"))
+    .header("accept", "application/json")
+    .header("content-type", "application/json")
+    .header("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx"),
+    .header("x-api-key": "pk_live_xxxxxxxxxxxxxxxxxx"),
+    .method("GET", HttpRequest.BodyPublishers.noBody())
+    .build();
+
+HttpResponse<String> response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+System.out.println(response.body());
+```
+```go Go
+package main
+
+import (
+	"fmt"
+	"net/http"
+	"io"
+)
+
+func main() {
+
+	url := "https://merchant.simplifytrip.com/api/v1/products/EHKXY"
+
+	req, _ := http.NewRequest("GET", url, nil)
+
+	req.Header.Add("accept", "application/json")
+	req.Header.Add("content-type", "application/json")
+	req.Header.Add("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx"),
+	req.Header.Add("x-api-key": "pk_live_xxxxxxxxxxxxxxxxxx"),
+
+	res, _ := http.DefaultClient.Do(req)
+
+	defer res.Body.Close()
+	body, _ := io.ReadAll(res.Body)
+
+	fmt.Println(string(body))
+
+}
+```
+```bash Curl
+curl -X GET https://merchant.simplifytrip.com/api/v1/products/EHKXY \
+	-H "Accept: application/json" \
+	-H "content-type: application/json" \
+	-H "X-Api-Key: pk_live_xxxxxxxxxxxxxxxxxx" \
+	-H "Authorization: Bearer sk_live_xxxxxxxxxxxxxxxxxx" \
+
+```
+</CH.Code>
+		##### Sample Response
+<CH.Code>
+```json
+{
+  "spu": "EHKXY",
+  "createdAt": "2024-10-21T03:07:09.818Z",
+  "updatedAt": "2024-10-21T03:07:09.818Z",
+  "name": {
+    "vi": "eSIM HongKong, Macao tốc độ cao 4G, chỉ có data ",
+    "en": "eSIM HongKong, Macao 4G high speed, data only"
+  },
+  "slug": {
+    "vi": "esim-hongkong-macao-toc-do-cao-4g-data",
+    "en": "esim-hongkong-macao-4g-high-speed-data-only"
+  },
+  "metadata": {
+	"vi": "<ul>\n    <li><strong>Nhà cung cấp:</strong> BC</li>\n    <li>Thời gian làm mới dung lượng: 00:00 - 24:00 (UTC+8)</li>\n    <li>Quét mã QR trước chuyến bay và bật Chuyển vùng dữ liệu khi đến nơi.</li>\n    <li>Hotspot: Hỗ trợ</li>\n <li><strong>Android:</strong> ❌ Không hỗ trợ TikTok</li>\n    <li><strong>iOS:</strong> ❌ Không hỗ trợ TikTok</li>\n    <li><strong>Phạm vi phủ sóng:</strong> Trung Quốc, Hongkong, Macao</li>\n    <li><strong>Nhà mạng:</strong> CSL,\tChina Telecom HK(CSL),ChinaTelecom (4G/5G)</li>\n    <li><strong>APN:</strong> CTExcel</li>\n    <li>Tốc độ giảm còn 384kbps sau khi sử dụng hết dung lượng tốc độ cao trong ngày.</li>\n    <li><strong>TikTok:</strong> Tắt Truy cập vị trí, Hoạt động trực tiếp và Cho phép theo dõi trước khi khởi hành. Nhà cung cấp không chịu trách nhiệm nếu chưa thực hiện các bước trên.</li>\n</ul>",
+	"en": "<ul>\n    <li><strong>Provider:</strong> BC</li>\n    <li>Data refresh time: 00:00 - 24:00 (UTC+8)</li>\n    <li>Scan the QR code before your flight and enable Data Roaming upon arrival.</li>\n    <li>Hotspot: Supported</li>\n    <li><strong>Android:</strong> ❌ TikTok not supported</li>\n    <li><strong>iOS:</strong> ❌ TikTok not supported</li>\n    <li><strong>Coverage:</strong> China, Hong Kong, Macau</li>\n    <li><strong>Network operators:</strong> CSL, China Telecom HK (CSL), China Telecom (4G/5G)</li>\n    <li><strong>APN:</strong> CTExcel</li>\n    <li>Speed reduced to 384kbps after using the daily high-speed data limit.</li>\n    <li><strong>TikTok:</strong> Turn off Location Access, Live Activities, and Allow Tracking before departure. The provider is not responsible if these steps are not followed.</li>\n</ul>"
+  },
+  "type": "eSIM",
+  "thumbnail": "https://awssimplifytrip.s3.ap-southeast-1.amazonaws.com/esim/esim-hongkong-macao.jpg",
+  "regions": [],
+  "countries": [
+    {
+      "id": "HK",
+      "name": {
+        "vi": "Hong Kong",
+        "en": "Hong Kong"
+      },
+      "thumbnail": "https://awssimplifytrip.s3.ap-southeast-1.amazonaws.com/flag/hongkong-flag.jpg",
+      "mcc": "HK",
+      "mcc3": "HKG",
+      "continent": "Asia"
+    },
+    {
+      "id": "MO",
+      "name": {
+        "vi": "Macau (China)",
+        "en": "Macau (China)"
+      },
+      "thumbnail": "https://op-flow-public.oss-cn-hangzhou.aliyuncs.com/module/country/aomen.png",
+      "mcc": "MO",
+      "mcc3": "MAC",
+      "continent": "Asia"
+    }
+  ],
+  "variations": [
+    {
+      "sku": "EHKXY02GB05DPY",
+      "name": {
+        "vi": "eSIM HongKong, Macao tốc độ cao 4G, chỉ có data (2GB/ngày - 5 ngày)",
+        "en": "eSIM for Hong Kong travel with unlimited 4G high-speed capacity, only data (2GB/day - 5 days)"
+      },
+      "price": 270000,
+      "priceFloor": 270000,
+      "discount": 0,
+      "highFlowSize": 2097152,
+      "days": 5,
+      "package": "DAILY",
+      "data": "2GB",
+      "throttleSpeed": "128kpbs",
+      "smsCall": "Không dùng được Tiktok",
+      "apn": "Auto",
+      "pointContactType": null,
+	  "currency": "VND",
+      "hotsPot": true
+    },
+    {
+      "sku": "EHKXY02GB07DPY",
+      "name": {
+        "vi": "eSIM HongKong, Macao tốc độ cao 4G, chỉ có data (2GB/ngày - 7 ngày)",
+        "en": "eSIM for Hong Kong travel with unlimited 4G high-speed capacity, only data (2GB/day - 7 days)"
+      },
+      "price": 356000,
+      "priceFloor": 356000,
+      "discount": 0,
+      "highFlowSize": 2097152,
+      "days": 7,
+      "package": "DAILY",
+      "data": "2GB",
+      "throttleSpeed": "128kpbs",
+      "smsCall": "Không dùng được Tiktok",
+      "apn": "Auto",
+      "pointContactType": null,
+	  "currency": "VND",
+      "hotsPot": true
+    } 
+  ]
+}
+		```
+		</CH.Code>
+
+	</div>
+</div>
+
+## Api lấy danh sách varioations 
+Trả về danh sách tất cả các các variations do SimplifyTrip phân phối
+<div className="grid grid-cols-1 2xl:grid-cols-2 gap-5 w-full">
+	<div className='flex-1 min-w-0 order-2 2xl:order-1'>
+	##### Query Parameters
+	<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+	<tbody>
+		<Table.Tr className='border-0 !bg-inherit'>
+			<Table.Td className='border-0'><code>type</code></Table.Td>
+			<Table.Td className='border-0'><code className='text-red-500 text-xs'>`string`</code></Table.Td>
+<Table.Td className="border-0">
+
+				`eSIM | SIM | SIM_RECHARGE`
+				Loại sản phẩm mà bạn muốn lọc, bỏ trống để lấy tất cả
+			</Table.Td>
+		</Table.Tr>
+		<Table.Tr className='border-0 !bg-inherit'>
+			<Table.Td className='border-0'><code>query</code></Table.Td>
+			<Table.Td className='border-0'><code className='text-red-500 text-xs'>`string`</code></Table.Td>
+<Table.Td className="border-0">
+
+
+				Từ khoá tìm kiếm theo tên, id, quốc gia hoặc khu vực...
+			</Table.Td>
+		</Table.Tr>
+		<Table.Tr className='border-0 !bg-inherit'>
+			<Table.Td className='border-0'><code>spu</code></Table.Td>
+			<Table.Td className='border-0'><code className='text-red-500 text-xs'>`string`</code></Table.Td>
+<Table.Td className="border-0">
+
+
+				ID của sản phẩm (SPU)
+			</Table.Td>
+		</Table.Tr>
+		<Table.Tr className='border-0 !bg-inherit'>
+			<Table.Td className='border-0'><code>countryId</code></Table.Td>
+			<Table.Td className='border-0'><code className='text-red-500 text-xs'>`string`</code></Table.Td>
+<Table.Td className="border-0">
+
+
+				ID của quốc gia
+			</Table.Td>
+		</Table.Tr>
+		
+		<Table.Tr className='border-0 !bg-inherit'>
+			<Table.Td className='border-0'><code>regionId</code></Table.Td>
+			<Table.Td className='border-0'><code className='text-red-500 text-xs'>`string`</code></Table.Td>
+<Table.Td className="border-0">
+
+
+				ID của khu vực
+			</Table.Td>
+		</Table.Tr>
+		<Table.Tr className='border-0 !bg-inherit'>
+			<Table.Td className='border-0'><code>take</code></Table.Td>
+			<Table.Td className='border-0'><code className='text-red-500 text-xs'>`number`</code></Table.Td>
+<Table.Td className="border-0">
+
+
+				Số lượng kết quả trả về cho một trang
+			</Table.Td>
+		</Table.Tr>
+		<Table.Tr className='border-0 !bg-inherit'>
+			<Table.Td className='border-0'><code>skip</code></Table.Td>
+			<Table.Td className='border-0'><code className='text-red-500 text-xs'>`number`</code></Table.Td>
+<Table.Td className="border-0">
+
+
+				Chỉ mục ban đầu để trả về kết quả.
+			</Table.Td>
+		</Table.Tr>
+	</tbody>
+	</Table>
+</div>
+
+	##### Responses
+	<div className="flex gap-2 items-center pt-4">
+		<div className="flex-1 text-md font-bold">200 OK </div>
+		<code>application/json</code>
+		<div className="px-2.5 py-1 text-xs bg-green-500 text-white rounded-[3px]">Success</div>
+	</div>
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+	<tbody>
+		<Table.Tr className='border-0 !bg-inherit'>
+			<Table.Td className='border-0'><code>total - <span className="text-[10px] text-red-500">required</span></code></Table.Td>
+			<Table.Td className='border-0'><code className='text-red-500 text-xs'>`number`</code></Table.Td>
+<Table.Td className="border-0">
+
+			</Table.Td>
+		</Table.Tr>
+		<Table.Tr className='border-0 !bg-inherit'>
+			<Table.Td className='border-0'><code>take - <span className="text-[10px] text-red-500">required</span></code></Table.Td>
+			<Table.Td className='border-0'><code className='text-red-500 text-xs'>`number`</code></Table.Td>
+<Table.Td className="border-0">
+
+			</Table.Td>
+		</Table.Tr>
+		<Table.Tr className='border-0 !bg-inherit'>
+			<Table.Td className='border-0'><code>skip - <span className="text-[10px] text-red-500">required</span></code></Table.Td>
+			<Table.Td className='border-0'><code className='text-red-500 text-xs'>`number`</code></Table.Td>
+<Table.Td className="border-0">
+
+			</Table.Td>
+		</Table.Tr>
+		<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>items - <span className="text-[10px] text-red-500">required</span></code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object[]</code></Table.Td>
+<Table.Td className="border-0">Các phần tử trả về trong trang kết quả.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>sku</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Mã định danh biến thể (SKU).</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>name</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object</code></Table.Td>
+<Table.Td className="border-0">Tên theo ngôn ngữ.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>vi</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Việt.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>en</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Anh.</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>price</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">Giá của biến thể.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>currency</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Đơn vị tiền tệ.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>priceFloor</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">Giá sàn.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>discount</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">Giá trị giảm giá.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>highFlowSize</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">Dung lượng dữ liệu tốc độ cao.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>days</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">Thời hạn gói tính theo ngày.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>package</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Loại gói, ví dụ DAILY.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>data</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Mô tả dung lượng dữ liệu.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>throttleSpeed</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Tốc độ sau khi hết dung lượng tốc độ cao.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>smsCall</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Thông tin SMS và cuộc gọi.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>apn</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Tên điểm truy cập (APN).</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>pointContactType</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Loại điểm liên hệ.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>hotsPot</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">boolean</code></Table.Td>
+<Table.Td className="border-0">Có hỗ trợ chia sẻ hotspot hay không.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>spu</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Mã định danh mặt hàng (SPU).</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</Table.Td>
+</Table.Tr>
+	</tbody>
+</Table>
+</div>
+<div className="border-t dark:border-gray-100/10 mt-5">
+		<div className="flex gap-2 items-center pt-4">
+			<div className="flex-1 text-md font-bold">4xx/5xx Error </div>
+			<code>application/json</code>
+			<div className="px-2.5 py-1 text-xs bg-red-500 text-white rounded-[3px]">Error</div>
+		</div>
+		<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+			<tbody>
+				<Table.Tr className='border-0 !bg-inherit'>
+					<Table.Td className='border-0'><code>timestamp</code></Table.Td>
+					<Table.Td className='border-0'><code className='text-red-500 text-xs'>`timestamp`</code></Table.Td>
+<Table.Td className="border-0">
+
+					</Table.Td>
+				</Table.Tr>
+				<Table.Tr className='border-0 !bg-inherit'>
+					<Table.Td className='border-0'><code>statusCode</code></Table.Td>
+					<Table.Td className='border-0'><code className='text-red-500 text-xs'>`number`</code></Table.Td>
+<Table.Td className="border-0">
+
+					</Table.Td>
+				</Table.Tr>
+				<Table.Tr className='border-0 !bg-inherit'>
+					<Table.Td className='border-0'><code>errorCode</code></Table.Td>
+					<Table.Td className='border-0'><code className='text-red-500 text-xs'>`string`</code></Table.Td>
+<Table.Td className="border-0">
+
+					</Table.Td>
+				</Table.Tr>
+				<Table.Tr className='border-0 !bg-inherit'>
+					<Table.Td className='border-0'><code>message</code></Table.Td>
+					<Table.Td className='border-0'><code className='text-red-500 text-xs'>`string`</code></Table.Td>
+<Table.Td className="border-0">
+
+					</Table.Td>
+				</Table.Tr>
+			</tbody>
+		</Table>
+</div>
+	</div>
+	</div>
+	<div className='flex-1 min-w-0 order-1 2xl:order-2'>
+		<div className="flex items-center gap-2 mt-5 border-gray-200 dark:border-gray-600 border p-1 rounded-md">
+			<div className='px-3 py-1.5 text-xs text-white duration-150 bg-blue-500 rounded-[4px]'>GET</div>
+			<div className='flex-1'>
+				<code>/api/v1/products/variations</code>
+			</div>
+			<CopyToClipboard value={`${process.env.NEXT_PUBLIC_PARTNERS_API_URL}/api/v1/products/variations`} />
+		</div>
+		<div className='flex items-center mt-8'>
+
+			<h5 className='font-semibold tracking-tight text-slate-900 dark:text-slate-100 flex-1 text-lg'>Sample Request</h5>
+			<a  target="_black" className="text-brand" href={`${process.env.NEXT_PUBLIC_PARTNERS_API_URL}/api#/Products/ProductsController_findAllVariations`}>Try it on Swagger</a>
+		</div>
+<CH.Code>
+		```js Nodejs
+// Using axios
+		import axios from 'axios';
+
+		const options = {
+			method: 'GET',
+			url: 'https://merchant.simplifytrip.com/api/v1/products/variations?take=10&skip=1',
+			headers: {
+				accept: 'application/json',
+				'content-type': 'application/json',
+				authorization: 'Bearer sk_live_xxxxxxxxxxxxxxxxxx',
+				'x-api-key': 'pk_live_xxxxxxxxxxxxxxxxxx',
+			}
+		};
+
+		axios
+			.request(options)
+			.then(res => console.log(res.data))
+			.catch(err => console.error(err));
+
+// Using fetch api
+const url = 'https://merchant.simplifytrip.com/api/v1/products/variations?take=10&skip=1';
+		const options = {
+			method: 'GET',
+			headers: {
+				accept: 'application/json',
+				'content-type': 'application/json',
+				authorization: 'Bearer sk_live_xxxxxxxxxxxxxxxxxx',
+				'x-api-key': 'pk_live_xxxxxxxxxxxxxxxxxx',
+			}
+		};
+
+		fetch(url, options)
+			.then(res => res.json())
+			.then(json => console.log(json))
+			.catch(err => console.error(err));
+		```
+		```php PHP
+		<?php
+
+		$curl = curl_init();
+
+		curl_setopt_array($curl, [
+			CURLOPT_URL => "https://merchant.simplifytrip.com/api/v1/products/variations?take=10&skip=1",
+			CURLOPT_RETURNTRANSFER => true,
+			CURLOPT_ENCODING => "",
+			CURLOPT_MAXREDIRS => 10,
+			CURLOPT_TIMEOUT => 30,
+			CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+			CURLOPT_CUSTOMREQUEST => "GET",
+			CURLOPT_HTTPHEADER => [
+				"accept: application/json",
+				"content-type: application/json",
+				"authorization: Bearer sk_live_xxxxxxxxxxxxxxxxxx",
+				"x-api-key: pk_live_xxxxxxxxxxxxxxxxxx",
+			],
+		]);
+
+		$response = curl_exec($curl);
+		$err = curl_error($curl);
+
+		curl_close($curl);
+
+		if ($err) {
+			echo "cURL Error #:" . $err;
+		} else {
+			echo $response;
+		}
+```
+```c# C#
+using RestSharp;
+
+
+var options = new RestClientOptions("https://merchant.simplifytrip.com/api/v1/products/variations?take=10&skip=1");
+var client = new RestClient(options);
+var request = new RestRequest("");
+request.AddHeader("content-type", "application/json");
+request.AddHeader("accept", "application/json");
+request.AddHeader("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx");,
+request.AddHeader("x-api-key": "pk_live_xxxxxxxxxxxxxxxxxx",);,
+
+var response = await client.GetAsync(request);
+
+Console.WriteLine("{0}", response.Content);
+
+```
+```java Java
+HttpRequest request = HttpRequest.newBuilder()
+    .uri(URI.create("https://merchant.simplifytrip.com/api/v1/products/variations?take=10&skip=1"))
+    .header("accept", "application/json")
+    .header("content-type", "application/json")
+    .header("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx"),
+    .header("x-api-key": "pk_live_xxxxxxxxxxxxxxxxxx"),
+    .method("GET", HttpRequest.BodyPublishers.noBody())
+    .build();
+
+HttpResponse<String> response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+System.out.println(response.body());
+```
+```go Go
+package main
+
+import (
+	"fmt"
+	"net/http"
+	"io"
+)
+
+func main() {
+
+	url := "https://merchant.simplifytrip.com/api/v1/products/variations?take=10&skip=1"
+
+	req, _ := http.NewRequest("GET", url, nil)
+
+	req.Header.Add("accept", "application/json")
+	req.Header.Add("content-type", "application/json")
+	req.Header.Add("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx"),
+	req.Header.Add("x-api-key": "pk_live_xxxxxxxxxxxxxxxxxx"),
+
+	res, _ := http.DefaultClient.Do(req)
+
+	defer res.Body.Close()
+	body, _ := io.ReadAll(res.Body)
+
+	fmt.Println(string(body))
+
+}
+```
+```bash Curl
+curl -X 'GET' \
+  'https://merchant.simplifytrip.com/api/v1/products/variations?skip=0&take=10' \
+  -H 'accept: application/json' \
+  -H 'content-type: application/json' \
+  -H 'Authorization: Bearer sk_live_xxxxxxxxxxxxxxxxxx' \
+  -H 'x-api-key: pk_live_xxxxxxxxxxxxxxxxxx'
+
+```
+</CH.Code>
+
+		##### Sample Response
+<CH.Code>
+```json
+{
+  "total": 100,
+  "skip": 0,
+  "take": 10,
+  "items": [ 
+	{
+		"sku": "EHKXY02GB05DPY",
+		"name": {
+			"vi": "eSIM HongKong, Macao tốc độ cao 4G, chỉ có data (2GB/ngày - 5 ngày)",
+			"en": "eSIM for Hong Kong travel with unlimited 4G high-speed capacity, only data (2GB/day - 5 days)"
+		},
+		"price": 270000,
+		"priceFloor": 270000,
+		"discount": 0,
+		"highFlowSize": 2097152,
+		"days": 5,
+		"package": "DAILY",
+		"data": "2GB",
+		"throttleSpeed": "128kpbs",
+		"smsCall": "Không dùng được Tiktok",
+		"apn": "Auto",
+		"pointContactType": null,
+		"currency": "VND",
+		"hotsPot": true,
+		"spu": "EHKXY"
+	},
+	{
+		"sku": "EHKXY02GB07DPY",
+		"name": {
+			"vi": "eSIM HongKong, Macao tốc độ cao 4G, chỉ có data (2GB/ngày - 7 ngày)",
+			"en": "eSIM for Hong Kong travel with unlimited 4G high-speed capacity, only data (2GB/day - 7 days)"
+		},
+		"price": 356000,
+		"priceFloor": 356000,
+		"discount": 0,
+		"highFlowSize": 2097152,
+		"days": 7,
+		"package": "DAILY",
+		"data": "2GB",
+		"throttleSpeed": "128kpbs",
+		"smsCall": "Không dùng được Tiktok",
+		"apn": "Auto",
+		"pointContactType": null,
+		"currency": "VND",
+		"hotsPot": true,
+		"spu": "EHKXY"
+	},
+	...
+  ]
+}
+		```
+		</CH.Code>
+
+	</div>
+</div>
+
+## Api lấy thông tin một variation
+Api lấy thông tin chi tiết một mẫu mã của mặt hàng thông qua sku
+<div className="grid grid-cols-1 2xl:grid-cols-2 gap-5 w-full">
+	<div className='flex-1 min-w-0 order-2 2xl:order-1'>
+	##### Path Parameters
+	<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+	<tbody>
+		<Table.Tr className='border-0 !bg-inherit'>
+			<Table.Td className='border-0'><code>sku</code> - <span className="text-[10px] text-red-500">required</span></Table.Td>
+			<Table.Td className='border-0'><code className='text-red-500 text-xs'>`string`</code></Table.Td>
+<Table.Td className="border-0">
+
+			</Table.Td>
+		</Table.Tr>
+	</tbody>
+	</Table>
+</div>
+
+	##### Responses
+	<div className="flex gap-2 items-center pt-4">
+		<div className="flex-1 text-md font-bold">200 OK </div>
+		<code>application/json</code>
+		<div className="px-2.5 py-1 text-xs bg-green-500 text-white rounded-[3px]">Success</div>
+	</div>
+<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>sku</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Mã định danh biến thể (SKU).</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>name</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">object</code></Table.Td>
+<Table.Td className="border-0">Tên theo ngôn ngữ.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className={styles.nestedCell} colSpan={3}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+<tbody>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>vi</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Việt.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>en</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Giá trị tiếng Anh.</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>price</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">Giá của biến thể.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>currency</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Đơn vị tiền tệ.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>priceFloor</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">Giá sàn.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>discount</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">Giá trị giảm giá.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>highFlowSize</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">Dung lượng dữ liệu tốc độ cao.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>days</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">number</code></Table.Td>
+<Table.Td className="border-0">Thời hạn gói tính theo ngày.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>package</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Loại gói, ví dụ DAILY.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>data</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Mô tả dung lượng dữ liệu.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>throttleSpeed</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Tốc độ sau khi hết dung lượng tốc độ cao.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>smsCall</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Thông tin SMS và cuộc gọi.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>apn</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Tên điểm truy cập (APN).</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>pointContactType</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Loại điểm liên hệ.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>hotsPot</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">boolean</code></Table.Td>
+<Table.Td className="border-0">Có hỗ trợ chia sẻ hotspot hay không.</Table.Td>
+</Table.Tr>
+<Table.Tr className="border-0 !bg-inherit">
+<Table.Td className="border-0"><code>spu</code></Table.Td>
+<Table.Td className="border-0"><code className="text-red-500 text-xs">string</code></Table.Td>
+<Table.Td className="border-0">Mã định danh mặt hàng (SPU).</Table.Td>
+</Table.Tr>
+</tbody>
+</Table>
+</div>
+<div className="border-t dark:border-gray-100/10 mt-5">
+		<div className="flex gap-2 items-center pt-4">
+			<div className="flex-1 text-md font-bold">4xx/5xx Error </div>
+			<code>application/json</code>
+			<div className="px-2.5 py-1 text-xs bg-red-500 text-white rounded-[3px]">Error</div>
+		</div>
+		<div className={styles.scroll}>
+<Table rules="none" border={0} width="100%" className={styles.table}>
+<colgroup>
+<col className={styles.fieldColumn} />
+<col className={styles.typeColumn} />
+<col />
+</colgroup>
+			<tbody>
+				<Table.Tr className='border-0 !bg-inherit'>
+					<Table.Td className='border-0'><code>timestamp</code></Table.Td>
+					<Table.Td className='border-0'><code className='text-red-500 text-xs'>`timestamp`</code></Table.Td>
+<Table.Td className="border-0">
+
+					</Table.Td>
+				</Table.Tr>
+				<Table.Tr className='border-0 !bg-inherit'>
+					<Table.Td className='border-0'><code>statusCode</code></Table.Td>
+					<Table.Td className='border-0'><code className='text-red-500 text-xs'>`number`</code></Table.Td>
+<Table.Td className="border-0">
+
+					</Table.Td>
+				</Table.Tr>
+				<Table.Tr className='border-0 !bg-inherit'>
+					<Table.Td className='border-0'><code>errorCode</code></Table.Td>
+					<Table.Td className='border-0'><code className='text-red-500 text-xs'>`string`</code></Table.Td>
+<Table.Td className="border-0">
+
+					</Table.Td>
+				</Table.Tr>
+				<Table.Tr className='border-0 !bg-inherit'>
+					<Table.Td className='border-0'><code>message</code></Table.Td>
+					<Table.Td className='border-0'><code className='text-red-500 text-xs'>`string`</code></Table.Td>
+<Table.Td className="border-0">
+
+					</Table.Td>
+				</Table.Tr>
+			</tbody>
+		</Table>
+</div>
+	</div>
+	</div>
+	<div className='flex-1 min-w-0 order-1 2xl:order-2'>
+		<div className="flex items-center gap-2 mt-5 border-gray-200 dark:border-gray-600 border p-1 rounded-md">
+			<div className='px-3 py-1.5 text-xs text-white duration-150 bg-blue-500 rounded-[4px]'>GET</div>
+			<div className='flex-1'>
+				<code>/api/v1/products/variation/:sku</code>
+			</div>
+			<CopyToClipboard value={`${process.env.NEXT_PUBLIC_PARTNERS_API_URL}/api/v1/products/variation/:sku`} />
+		</div>
+		<div className='flex items-center mt-8'>
+
+			<h5 className='font-semibold tracking-tight text-slate-900 dark:text-slate-100 flex-1 text-lg'>Sample Request</h5>
+			<a  target="_black" className="text-brand" href={`${process.env.NEXT_PUBLIC_PARTNERS_API_URL}/api#/Products/ProductsController_findOneVariation`}>Try it on Swagger</a>
+		</div>
+ <CH.Code>
+		```js Nodejs
+// Using axios
+		import axios from 'axios';
+
+		const options = {
+			method: 'GET',
+			url: 'https://merchant.simplifytrip.com/api/v1/products/variation/EHKXY01GB01DPY',
+			headers: {
+				accept: 'application/json',
+				'content-type': 'application/json',
+				authorization: 'Bearer sk_live_xxxxxxxxxxxxxxxxxx',
+				'x-api-key': 'pk_live_xxxxxxxxxxxxxxxxxx',
+			}
+		};
+
+		axios
+			.request(options)
+			.then(res => console.log(res.data))
+			.catch(err => console.error(err));
+
+// Using fetch api
+const url = 'https://merchant.simplifytrip.com/api/v1/products/variation/EHKXY01GB01DPY';
+		const options = {
+			method: 'GET',
+			headers: {
+				accept: 'application/json',
+				'content-type': 'application/json',
+				authorization: 'Bearer sk_live_xxxxxxxxxxxxxxxxxx',
+				'x-api-key': 'pk_live_xxxxxxxxxxxxxxxxxx',
+			}
+		};
+
+		fetch(url, options)
+			.then(res => res.json())
+			.then(json => console.log(json))
+	.catch(err => console.error(err));
+```
+```php PHP
+<?php
+require_once('vendor/autoload.php');
+
+$client = new \GuzzleHttp\Client();
+
+$response = $client->request('GET', 'https://merchant.simplifytrip.com/v1/products/variation/EHKXY01GB01DPY', [
+	'headers' => [
+		'accept' => 'application/json',
+		'content-type' => 'application/json',
+		'authorization' => 'Bearer sk_live_xxxxxxxxxxxxxxxxxx',
+		'x-api-key' => 'pk_live_xxxxxxxxxxxxxxxxxx',
+	],
+]);
+
+echo $response->getBody();
+```
+```c# C#
+using RestSharp;
+
+
+var options = new RestClientOptions("https://merchant.simplifytrip.com/api/v1/products/variation/EHKXY01GB01DPY");
+var client = new RestClient(options);
+var request = new RestRequest("");
+request.AddHeader("content-type", "application/json");
+request.AddHeader("accept", "application/json");
+request.AddHeader("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx");,
+request.AddHeader("x-api-key": "pk_live_xxxxxxxxxxxxxxxxxx");,
+
+var response = await client.GetAsync(request);
+
+Console.WriteLine("{0}", response.Content);
+
+```
+```java Java
+HttpRequest request = HttpRequest.newBuilder()
+    .uri(URI.create("https://merchant.simplifytrip.com/api/v1/products/variation/EHKXY01GB01DPY"))
+    .header("accept", "application/json")
+    .header("content-type", "application/json")
+    .header("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx"),
+    .header("x-api-key": "pk_live_xxxxxxxxxxxxxxxxxx"),
+    .method("GET", HttpRequest.BodyPublishers.noBody())
+    .build();
+
+HttpResponse<String> response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+System.out.println(response.body());
+```
+```go Go
+package main
+
+import (
+	"fmt"
+	"net/http"
+	"io"
+)
+
+func main() {
+
+	url := "https://merchant.simplifytrip.com/api/v1/products/variation/EHKXY01GB01DPY"
+
+	req, _ := http.NewRequest("GET", url, nil)
+
+	req.Header.Add("accept", "application/json")
+	req.Header.Add("content-type", "application/json")
+	req.Header.Add("authorization", "Bearer sk_live_xxxxxxxxxxxxxxxxxx"),
+	req.Header.Add("x-api-key": "pk_live_xxxxxxxxxxxxxxxxxx"),
+
+	res, _ := http.DefaultClient.Do(req)
+
+	defer res.Body.Close()
+	body, _ := io.ReadAll(res.Body)
+
+	fmt.Println(string(body))
+
+}
+```
+```bash Curl
+curl -X GET https://merchant.simplifytrip.com/api/v1/products/variation/EHKXY01GB01DPY \
+	-H "Accept: application/json" \
+	-H "content-type: application/json" \
+	-H "X-Api-Key: pk_live_xxxxxxxxxxxxxxxxxx" \
+	-H "Authorization: Bearer sk_live_xxxxxxxxxxxxxxxxxx" \
+
+```
+</CH.Code>
+		##### Sample Response
+<CH.Code>
+```json
+{
+	"sku": "EHKXY02GB06DPY",
+	"name": {
+		"vi": "eSIM HongKong, Macao tốc độ cao 4G, chỉ có data (2GB/ngày - 6 ngày)",
+		"en": "eSIM for Hong Kong travel with unlimited 4G high-speed capacity, only data (2GB/day - 6 days)"
+	},
+	"price": 313000,
+	"priceFloor": 313000,
+	"discount": 0,
+	"highFlowSize": 2097152,
+	"days": 6,
+	"package": "DAILY",
+	"data": "2GB",
+	"throttleSpeed": "128kpbs",
+	"smsCall": "Không dùng được Tiktok",
+	"apn": "Auto",
+	"pointContactType": null,
+	"currency": "VND",
+	"hotsPot": true,
+	"spu": "EHKXY"
+}
+		```
+		</CH.Code>
+
+	</div>
+</div>

@@ -1,10 +1,9 @@
 import cx from 'clsx';
 
 import Image from 'next/image'; 
-import useLocale from 'src/hooks/useLocale';
+
  
-export const Footer = ({ className = '' }) => { 
-	const locale = useLocale();
+export const Footer = ({ className = '', locale }: { className?: string; locale: 'en' | 'vi' }) => {
  
 	const footerNavs = [
 		{
@@ -92,13 +91,6 @@ export const Footer = ({ className = '' }) => {
 					</ul>
 				</div>
 			</div>
-			<style jsx>{`
-                .svg-icon path,
-                .svg-icon polygon,
-                .svg-icon rect {
-                    fill: currentColor;
-                }
-            `}</style>
 		</footer>
 	);
 };
