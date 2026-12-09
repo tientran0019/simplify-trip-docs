@@ -94,7 +94,7 @@ Payment account code.
 <Td className="border-0"><code className="text-red-500 text-xs">number</code></Td>
 <Td className="border-0">
 
-Current balance in VND. Spending on a `DEBIT` account is recorded as a negative balance.
+Current balance. Spending on a `DEBIT` account is recorded as a negative balance.
 
 </Td>
 </Tr>
@@ -130,16 +130,16 @@ Account activity status.
 <Td className="border-0"><code className="text-red-500 text-xs">number</code></Td>
 <Td className="border-0">
 
-Outstanding statement debt in VND. Only present for `DEBIT`; omitted for `TOP_UP`. This is separate from the current `balance`.
+Outstanding statement debt. Only present for `DEBIT`; omitted for `TOP_UP`. This is separate from the current `balance`.
 
 </Td>
 </Tr>
 <Tr className="border-0 !bg-inherit">
 <Td className="border-0"><code>currency</code></Td>
-<Td className="border-0"><code className="text-red-500 text-xs">VND</code></Td>
+<Td className="border-0"><code className="text-red-500 text-xs">string</code></Td>
 <Td className="border-0">
 
-Currency; currently always `VND`.
+Currency.
 
 </Td>
 </Tr>

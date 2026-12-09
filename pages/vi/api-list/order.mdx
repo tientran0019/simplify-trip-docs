@@ -260,6 +260,11 @@ Trạng thái xử lý. Xem flow và điều kiện của endpoint.
 </Td>
 </Tr>
 <Tr className="border-0 !bg-inherit">
+<Td className="border-0"><code>currency</code></Td>
+<Td className="border-0"><code className="text-red-500 text-xs">string</code></Td>
+<Td className="border-0">Đơn vị tiền tệ.</Td>
+</Tr>
+<Tr className="border-0 !bg-inherit">
 <Td className="border-0"><code>items</code></Td>
 <Td className="border-0"><code className="text-red-500 text-xs">object[]</code></Td>
 <Td className="border-0">
@@ -551,6 +556,7 @@ curl --request POST 'https://merchant.simplifytrip.com/api/v1/orders' \
   "orderId": "658441501843542",
   "trackId": "partner-order-001",
   "status": "PROCESSING",
+  "currency": "VND",
   "items": [
     {
       "subOrderId": "6740ce7f9d04259159bc6401",
@@ -734,6 +740,11 @@ Mã tham chiếu đơn hàng của bạn.
 Trạng thái xử lý. Xem flow và điều kiện của endpoint.
 
 </Td>
+</Tr>
+<Tr className="border-0 !bg-inherit">
+<Td className="border-0"><code>currency</code></Td>
+<Td className="border-0"><code className="text-red-500 text-xs">string</code></Td>
+<Td className="border-0">Đơn vị tiền tệ.</Td>
 </Tr>
 <Tr className="border-0 !bg-inherit">
 <Td className="border-0"><code>items</code></Td>
@@ -1034,6 +1045,7 @@ curl --request POST 'https://merchant.simplifytrip.com/api/v1/orders/recharge' \
   "orderId": "658441501843542",
   "trackId": "partner-recharge-001",
   "status": "SUCCESS",
+  "currency": "VND",
   "items": [
     {
       "subOrderId": "6740ce7f9d04259159bc6401",
@@ -1192,6 +1204,11 @@ Trạng thái xử lý. Xem flow và điều kiện của endpoint.
 Lý do yêu cầu/hủy; có thể null.
 
 </Td>
+</Tr>
+<Tr className="border-0 !bg-inherit">
+<Td className="border-0"><code>currency</code></Td>
+<Td className="border-0"><code className="text-red-500 text-xs">string</code></Td>
+<Td className="border-0">Đơn vị tiền tệ.</Td>
 </Tr>
 <Tr className="border-0 !bg-inherit">
 <Td className="border-0"><code>items</code></Td>
@@ -1468,6 +1485,7 @@ curl --request POST 'https://merchant.simplifytrip.com/api/v1/orders/cancel' \
   "trackId": "partner-order-001",
   "createdAt": "2026-09-12T07:00:00.000Z",
   "updatedAt": "2026-09-12T07:01:00.000Z",
+  "currency": "VND",
   "status": "CANCELED",
   "reason": "Customer canceled",
   "items": [
@@ -1649,7 +1667,7 @@ Có yêu cầu đang xử lý hoàn tiền.
 <Td className="border-0"><code className="text-red-500 text-xs">number</code></Td>
 <Td className="border-0">
 
-Tổng tiền trước hoàn trả (VND).
+Tổng tiền trước hoàn trả.
 
 </Td>
 </Tr>
@@ -1658,7 +1676,7 @@ Tổng tiền trước hoàn trả (VND).
 <Td className="border-0"><code className="text-red-500 text-xs">number</code></Td>
 <Td className="border-0">
 
-Tổng tiền còn lại sau hoàn trả (VND).
+Tổng tiền còn lại sau hoàn trả.
 
 </Td>
 </Tr>
@@ -1667,9 +1685,14 @@ Tổng tiền còn lại sau hoàn trả (VND).
 <Td className="border-0"><code className="text-red-500 text-xs">number</code></Td>
 <Td className="border-0">
 
-Tiền hoàn (VND); trên đơn hàng là tổng cộng các lần hoàn tất.
+Tiền hoàn; trên đơn hàng là tổng cộng các lần hoàn tất.
 
 </Td>
+</Tr>
+<Tr className="border-0 !bg-inherit">
+<Td className="border-0"><code>currency</code></Td>
+<Td className="border-0"><code className="text-red-500 text-xs">string</code></Td>
+<Td className="border-0">Đơn vị tiền tệ.</Td>
 </Tr>
 <Tr className="border-0 !bg-inherit">
 <Td className="border-0"><code>error</code></Td>
@@ -1767,7 +1790,7 @@ Danh sách ICCID.
 <Td className="border-0"><code className="text-red-500 text-xs">number</code></Td>
 <Td className="border-0">
 
-Đơn giá (VND).
+Đơn giá.
 
 </Td>
 </Tr>
@@ -2038,7 +2061,7 @@ FULL hoặc PARTIAL, được server tính theo số lượng còn đủ điều
 <Td className="border-0"><code className="text-red-500 text-xs">number</code></Td>
 <Td className="border-0">
 
-Phí hoàn cơ bản (VND).
+Phí hoàn cơ bản.
 
 </Td>
 </Tr>
@@ -2047,7 +2070,7 @@ Phí hoàn cơ bản (VND).
 <Td className="border-0"><code className="text-red-500 text-xs">number</code></Td>
 <Td className="border-0">
 
-Phụ phí (VND).
+Phụ phí.
 
 </Td>
 </Tr>
@@ -2065,7 +2088,7 @@ Ghi chú phụ phí; có thể null.
 <Td className="border-0"><code className="text-red-500 text-xs">number</code></Td>
 <Td className="border-0">
 
-Tiền hoàn (VND); trên đơn hàng là tổng cộng các lần hoàn tất.
+Tiền hoàn; trên đơn hàng là tổng cộng các lần hoàn tất.
 
 </Td>
 </Tr>
@@ -2164,7 +2187,7 @@ Danh sách ICCID. Với hoàn SIM vật lý, mảng này rỗng.
 <Td className="border-0"><code className="text-red-500 text-xs">number</code></Td>
 <Td className="border-0">
 
-Đơn giá gốc (VND).
+Đơn giá gốc.
 
 </Td>
 </Tr>
@@ -2360,6 +2383,7 @@ curl --request GET 'https://merchant.simplifytrip.com/api/v1/orders/658441501843
   "deliveringAt": null,
   "canceledAt": null,
   "succeededAt": "2026-09-12T07:00:10.000Z",
+  "currency": "VND",
   "status": "SUCCESS",
   "returnStatus": "NONE",
   "hasPendingReturn": false,

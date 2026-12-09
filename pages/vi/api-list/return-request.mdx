@@ -362,7 +362,7 @@ Trạng thái xử lý. Xem flow và điều kiện của endpoint.
 <Td className="border-0">
 
 
-Phí hoàn cơ bản (VND).
+Phí hoàn cơ bản.
 
 </Td>
 </Tr>
@@ -372,7 +372,7 @@ Phí hoàn cơ bản (VND).
 <Td className="border-0">
 
 
-Phụ phí (VND).
+Phụ phí.
 
 </Td>
 </Tr>
@@ -392,9 +392,14 @@ Ghi chú phụ phí; có thể null.
 <Td className="border-0">
 
 
-Tiền hoàn (VND); trên đơn hàng là tổng cộng các lần hoàn tất.
+Tiền hoàn; trên đơn hàng là tổng cộng các lần hoàn tất.
 
 </Td>
+</Tr>
+<Tr className="border-0 !bg-inherit">
+<Td className="border-0"><code>currency</code></Td>
+<Td className="border-0"><code className="text-red-500 text-xs">string</code></Td>
+<Td className="border-0">Đơn vị tiền tệ.</Td>
 </Tr>
 <Tr className="border-0 !bg-inherit">
 <Td className="border-0"><code>items</code></Td>
@@ -755,6 +760,7 @@ curl --request POST 'https://merchant.simplifytrip.com/api/v1/return-requests' \
   "rejectionReason": null,
   "status": "REQUESTED",
   "returnType": "PARTIAL",
+  "currency": "VND",
   "refundFee": 15000,
   "extraFee": 0,
   "extraFeeNote": null,
@@ -996,7 +1002,7 @@ FULL hoặc PARTIAL, được server tính theo số lượng còn đủ điều
 <Td className="border-0">
 
 
-Phí hoàn cơ bản (VND).
+Phí hoàn cơ bản.
 
 </Td>
 </Tr>
@@ -1006,7 +1012,7 @@ Phí hoàn cơ bản (VND).
 <Td className="border-0">
 
 
-Phụ phí (VND).
+Phụ phí.
 
 </Td>
 </Tr>
@@ -1026,9 +1032,14 @@ Ghi chú phụ phí; có thể null.
 <Td className="border-0">
 
 
-Tiền hoàn (VND); trên đơn hàng là tổng cộng các lần hoàn tất.
+Tiền hoàn; trên đơn hàng là tổng cộng các lần hoàn tất.
 
 </Td>
+</Tr>
+<Tr className="border-0 !bg-inherit">
+<Td className="border-0"><code>currency</code></Td>
+<Td className="border-0"><code className="text-red-500 text-xs">string</code></Td>
+<Td className="border-0">Đơn vị tiền tệ.</Td>
 </Tr>
 <Tr className="border-0 !bg-inherit">
 <Td className="border-0"><code>items</code></Td>
@@ -1342,6 +1353,7 @@ curl --request POST 'https://merchant.simplifytrip.com/api/v1/return-requests/ca
   "rejectionReason": null,
   "status": "CANCELED",
   "returnType": "PARTIAL",
+  "currency": "VND",
   "refundFee": 15000,
   "extraFee": 0,
   "extraFeeNote": null,
@@ -1559,7 +1571,7 @@ FULL hoặc PARTIAL, được server tính theo số lượng còn đủ điều
 <Td className="border-0">
 
 
-Phí hoàn cơ bản (VND).
+Phí hoàn cơ bản.
 
 </Td>
 </Tr>
@@ -1569,7 +1581,7 @@ Phí hoàn cơ bản (VND).
 <Td className="border-0">
 
 
-Phụ phí (VND).
+Phụ phí.
 
 </Td>
 </Tr>
@@ -1589,9 +1601,14 @@ Ghi chú phụ phí; có thể null.
 <Td className="border-0">
 
 
-Tiền hoàn (VND); trên đơn hàng là tổng cộng các lần hoàn tất.
+Tiền hoàn; trên đơn hàng là tổng cộng các lần hoàn tất.
 
 </Td>
+</Tr>
+<Tr className="border-0 !bg-inherit">
+<Td className="border-0"><code>currency</code></Td>
+<Td className="border-0"><code className="text-red-500 text-xs">string</code></Td>
+<Td className="border-0">Đơn vị tiền tệ.</Td>
 </Tr>
 <Tr className="border-0 !bg-inherit">
 <Td className="border-0"><code>items</code></Td>
@@ -1880,6 +1897,7 @@ curl --request GET 'https://merchant.simplifytrip.com/api/v1/return-requests/674
   "rejectionReason": null,
   "status": "REQUESTED",
   "returnType": "PARTIAL",
+  "currency": "VND",
   "refundFee": 15000,
   "extraFee": 0,
   "extraFeeNote": null,

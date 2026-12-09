@@ -38,6 +38,7 @@ Order `status` is separate from return progress. Successfully delivered orders r
 
 </Td>
 </Tr>
+
 <Tr className="border-0 !bg-inherit">
 <Td className="border-0"><code>items[].status</code></Td>
 <Td className="border-0"><code className="text-red-500 text-xs">string</code></Td>
@@ -258,6 +259,11 @@ Your order reference.
 Processing status. See the endpoint's flow and conditions.
 
 </Td>
+</Tr>
+<Tr className="border-0 !bg-inherit">
+<Td className="border-0"><code>currency</code></Td>
+<Td className="border-0"><code className="text-red-500 text-xs">string</code></Td>
+<Td className="border-0">Currency.</Td>
 </Tr>
 <Tr className="border-0 !bg-inherit">
 <Td className="border-0"><code>items</code></Td>
@@ -551,6 +557,7 @@ curl --request POST 'https://merchant.simplifytrip.com/api/v1/orders' \
   "orderId": "658441501843542",
   "trackId": "partner-order-001",
   "status": "PROCESSING",
+  "currency": "VND",
   "items": [
     {
       "subOrderId": "6740ce7f9d04259159bc6401",
@@ -734,6 +741,11 @@ Your order reference.
 Processing status. See the endpoint's flow and conditions.
 
 </Td>
+</Tr>
+<Tr className="border-0 !bg-inherit">
+<Td className="border-0"><code>currency</code></Td>
+<Td className="border-0"><code className="text-red-500 text-xs">string</code></Td>
+<Td className="border-0">Currency.</Td>
 </Tr>
 <Tr className="border-0 !bg-inherit">
 <Td className="border-0"><code>items</code></Td>
@@ -1034,6 +1046,7 @@ curl --request POST 'https://merchant.simplifytrip.com/api/v1/orders/recharge' \
   "orderId": "658441501843542",
   "trackId": "partner-recharge-001",
   "status": "SUCCESS",
+  "currency": "VND",
   "items": [
     {
       "subOrderId": "6740ce7f9d04259159bc6401",
@@ -1174,6 +1187,11 @@ ISO timestamp; may be null if the event has not occurred.
 ISO timestamp; may be null if the event has not occurred.
 
 </Td>
+</Tr>
+<Tr className="border-0 !bg-inherit">
+<Td className="border-0"><code>currency</code></Td>
+<Td className="border-0"><code className="text-red-500 text-xs">string</code></Td>
+<Td className="border-0">Currency.</Td>
 </Tr>
 <Tr className="border-0 !bg-inherit">
 <Td className="border-0"><code>status</code></Td>
@@ -1470,6 +1488,7 @@ curl --request POST 'https://merchant.simplifytrip.com/api/v1/orders/cancel' \
   "updatedAt": "2026-09-12T07:01:00.000Z",
   "status": "CANCELED",
   "reason": "Customer canceled",
+  "currency": "VND",
   "items": [
     {
       "id": "6740ce7f9d04259159bc6401",
@@ -1609,6 +1628,11 @@ ISO timestamp; may be null if the event has not occurred.
 </Td>
 </Tr>
 <Tr className="border-0 !bg-inherit">
+<Td className="border-0"><code>currency</code></Td>
+<Td className="border-0"><code className="text-red-500 text-xs">string</code></Td>
+<Td className="border-0">Currency.</Td>
+</Tr>
+<Tr className="border-0 !bg-inherit">
 <Td className="border-0"><code>status</code></Td>
 <Td className="border-0"><code className="text-red-500 text-xs">string</code></Td>
 <Td className="border-0">
@@ -1649,7 +1673,7 @@ There is a return request with a refund in progress.
 <Td className="border-0"><code className="text-red-500 text-xs">number</code></Td>
 <Td className="border-0">
 
-Total amount before returns (VND).
+Total amount before returns.
 
 </Td>
 </Tr>
@@ -1658,7 +1682,7 @@ Total amount before returns (VND).
 <Td className="border-0"><code className="text-red-500 text-xs">number</code></Td>
 <Td className="border-0">
 
-Remaining total amount after returns (VND).
+Remaining total amount after returns.
 
 </Td>
 </Tr>
@@ -1667,7 +1691,7 @@ Remaining total amount after returns (VND).
 <Td className="border-0"><code className="text-red-500 text-xs">number</code></Td>
 <Td className="border-0">
 
-Refund amount (VND); on the order, this is the sum of all completed refunds.
+Refund amount; on the order, this is the sum of all completed refunds.
 
 </Td>
 </Tr>
@@ -1767,7 +1791,7 @@ List of ICCIDs.
 <Td className="border-0"><code className="text-red-500 text-xs">number</code></Td>
 <Td className="border-0">
 
-Unit price (VND).
+Unit price.
 
 </Td>
 </Tr>
@@ -2038,7 +2062,7 @@ FULL or PARTIAL, calculated by the server based on the remaining eligible quanti
 <Td className="border-0"><code className="text-red-500 text-xs">number</code></Td>
 <Td className="border-0">
 
-Base refund fee (VND).
+Base refund fee.
 
 </Td>
 </Tr>
@@ -2047,7 +2071,7 @@ Base refund fee (VND).
 <Td className="border-0"><code className="text-red-500 text-xs">number</code></Td>
 <Td className="border-0">
 
-Additional fee (VND).
+Additional fee.
 
 </Td>
 </Tr>
@@ -2065,7 +2089,7 @@ Additional fee note; may be null.
 <Td className="border-0"><code className="text-red-500 text-xs">number</code></Td>
 <Td className="border-0">
 
-Refund amount (VND); on the order, this is the sum of all completed refunds.
+Refund amount; on the order, this is the sum of all completed refunds.
 
 </Td>
 </Tr>
@@ -2164,7 +2188,7 @@ List of ICCIDs. This array is empty for physical SIM returns.
 <Td className="border-0"><code className="text-red-500 text-xs">number</code></Td>
 <Td className="border-0">
 
-Original unit price (VND).
+Original unit price.
 
 </Td>
 </Tr>
@@ -2360,6 +2384,7 @@ curl --request GET 'https://merchant.simplifytrip.com/api/v1/orders/658441501843
   "deliveringAt": null,
   "canceledAt": null,
   "succeededAt": "2026-09-12T07:00:10.000Z",
+  "currency": "VND",
   "status": "SUCCESS",
   "returnStatus": "NONE",
   "hasPendingReturn": false,

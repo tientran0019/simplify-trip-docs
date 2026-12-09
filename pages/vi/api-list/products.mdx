@@ -962,6 +962,11 @@ Api lấy thông tin chi tiết một mặt hàng của SimplifyTrip thông qua 
 <Td className="border-0">Giá của biến thể.</Td>
 </Tr>
 <Tr className="border-0 !bg-inherit">
+<Td className="border-0"><code>currency</code></Td>
+<Td className="border-0"><code className="text-red-500 text-xs">string</code></Td>
+<Td className="border-0">Đơn vị tiền tệ.</Td>
+</Tr>
+<Tr className="border-0 !bg-inherit">
 <Td className="border-0"><code>priceFloor</code></Td>
 <Td className="border-0"><code className="text-red-500 text-xs">number</code></Td>
 <Td className="border-0">Giá sàn.</Td>
@@ -1270,6 +1275,7 @@ curl -X GET https://merchant.simplifytrip.com/api/v1/products/EHKXY \
       "smsCall": "Không dùng được Tiktok",
       "apn": "Auto",
       "pointContactType": null,
+	  "currency": "VND",
       "hotsPot": true
     },
     {
@@ -1289,6 +1295,7 @@ curl -X GET https://merchant.simplifytrip.com/api/v1/products/EHKXY \
       "smsCall": "Không dùng được Tiktok",
       "apn": "Auto",
       "pointContactType": null,
+	  "currency": "VND",
       "hotsPot": true
     } 
   ]
@@ -1466,6 +1473,11 @@ Trả về danh sách tất cả các các variations do SimplifyTrip phân ph�
 <Td className="border-0"><code>price</code></Td>
 <Td className="border-0"><code className="text-red-500 text-xs">number</code></Td>
 <Td className="border-0">Giá của biến thể.</Td>
+</Tr>
+<Tr className="border-0 !bg-inherit">
+<Td className="border-0"><code>currency</code></Td>
+<Td className="border-0"><code className="text-red-500 text-xs">string</code></Td>
+<Td className="border-0">Đơn vị tiền tệ.</Td>
 </Tr>
 <Tr className="border-0 !bg-inherit">
 <Td className="border-0"><code>priceFloor</code></Td>
@@ -1759,6 +1771,7 @@ curl -X 'GET' \
 		"smsCall": "Không dùng được Tiktok",
 		"apn": "Auto",
 		"pointContactType": null,
+		"currency": "VND",
 		"hotsPot": true,
 		"spu": "EHKXY"
 	},
@@ -1779,6 +1792,7 @@ curl -X 'GET' \
 		"smsCall": "Không dùng được Tiktok",
 		"apn": "Auto",
 		"pointContactType": null,
+		"currency": "VND",
 		"hotsPot": true,
 		"spu": "EHKXY"
 	},
@@ -1866,6 +1880,11 @@ Api lấy thông tin chi tiết một mẫu mã của mặt hàng thông qua sku
 <Td className="border-0"><code>price</code></Td>
 <Td className="border-0"><code className="text-red-500 text-xs">number</code></Td>
 <Td className="border-0">Giá của biến thể.</Td>
+</Tr>
+<Tr className="border-0 !bg-inherit">
+<Td className="border-0"><code>currency</code></Td>
+<Td className="border-0"><code className="text-red-500 text-xs">string</code></Td>
+<Td className="border-0">Đơn vị tiền tệ.</Td>
 </Tr>
 <Tr className="border-0 !bg-inherit">
 <Td className="border-0"><code>priceFloor</code></Td>
@@ -2133,6 +2152,7 @@ curl -X GET https://merchant.simplifytrip.com/api/v1/products/variation/EHKXY01G
 	"smsCall": "Không dùng được Tiktok",
 	"apn": "Auto",
 	"pointContactType": null,
+	"currency": "VND",
 	"hotsPot": true,
 	"spu": "EHKXY"
 }

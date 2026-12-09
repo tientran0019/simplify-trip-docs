@@ -366,7 +366,7 @@ FULL or PARTIAL, calculated by the server against remaining eligible units.
 <Td className="border-0">
 
 
-Base return fee (VND).
+Base return fee.
 
 </Td>
 </Tr>
@@ -376,7 +376,7 @@ Base return fee (VND).
 <Td className="border-0">
 
 
-Extra fee (VND).
+Extra fee.
 
 </Td>
 </Tr>
@@ -396,9 +396,14 @@ Extra fee explanation; may be null.
 <Td className="border-0">
 
 
-Refund amount (VND); on an order, the cumulative amount of completed refunds.
+Refund amount; on an order, the cumulative amount of completed refunds.
 
 </Td>
+</Tr>
+<Tr className="border-0 !bg-inherit">
+<Td className="border-0"><code>currency</code></Td>
+<Td className="border-0"><code className="text-red-500 text-xs">string</code></Td>
+<Td className="border-0">Currency.</Td>
 </Tr>
 <Tr className="border-0 !bg-inherit">
 <Td className="border-0"><code>items</code></Td>
@@ -763,6 +768,7 @@ curl --request POST 'https://merchant.simplifytrip.com/api/v1/return-requests' \
   "extraFee": 0,
   "extraFeeNote": null,
   "refundAmount": 85000,
+  "currency": "VND",
   "items": [
     {
       "subOrderId": "6740ce7f9d04259159bc6401",
@@ -1000,7 +1006,7 @@ FULL or PARTIAL, calculated by the server against remaining eligible units.
 <Td className="border-0">
 
 
-Base return fee (VND).
+Base return fee.
 
 </Td>
 </Tr>
@@ -1010,7 +1016,7 @@ Base return fee (VND).
 <Td className="border-0">
 
 
-Extra fee (VND).
+Extra fee.
 
 </Td>
 </Tr>
@@ -1030,9 +1036,14 @@ Extra fee explanation; may be null.
 <Td className="border-0">
 
 
-Refund amount (VND); on an order, the cumulative amount of completed refunds.
+Refund amount; on an order, the cumulative amount of completed refunds.
 
 </Td>
+</Tr>
+<Tr className="border-0 !bg-inherit">
+<Td className="border-0"><code>currency</code></Td>
+<Td className="border-0"><code className="text-red-500 text-xs">string</code></Td>
+<Td className="border-0">Currency.</Td>
 </Tr>
 <Tr className="border-0 !bg-inherit">
 <Td className="border-0"><code>items</code></Td>
@@ -1350,6 +1361,7 @@ curl --request POST 'https://merchant.simplifytrip.com/api/v1/return-requests/ca
   "extraFee": 0,
   "extraFeeNote": null,
   "refundAmount": 85000,
+  "currency": "VND",
   "items": [
     {
       "subOrderId": "6740ce7f9d04259159bc6401",
@@ -1563,7 +1575,7 @@ FULL or PARTIAL, calculated by the server against remaining eligible units.
 <Td className="border-0">
 
 
-Base return fee (VND).
+Base return fee.
 
 </Td>
 </Tr>
@@ -1573,7 +1585,7 @@ Base return fee (VND).
 <Td className="border-0">
 
 
-Extra fee (VND).
+Extra fee.
 
 </Td>
 </Tr>
@@ -1593,9 +1605,14 @@ Extra fee explanation; may be null.
 <Td className="border-0">
 
 
-Refund amount (VND); on an order, the cumulative amount of completed refunds.
+Refund amount; on an order, the cumulative amount of completed refunds.
 
 </Td>
+</Tr>
+<Tr className="border-0 !bg-inherit">
+<Td className="border-0"><code>currency</code></Td>
+<Td className="border-0"><code className="text-red-500 text-xs">string</code></Td>
+<Td className="border-0">Currency.</Td>
 </Tr>
 <Tr className="border-0 !bg-inherit">
 <Td className="border-0"><code>items</code></Td>
@@ -1888,6 +1905,7 @@ curl --request GET 'https://merchant.simplifytrip.com/api/v1/return-requests/674
   "extraFee": 0,
   "extraFeeNote": null,
   "refundAmount": 85000,
+  "currency": "VND",
   "items": [
     {
       "subOrderId": "6740ce7f9d04259159bc6401",
