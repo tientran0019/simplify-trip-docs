@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "dotenv -c development -- next dev --webpack",
     "build": "dotenv -c production -- next build --webpack",
-    "postbuild": "pagefind --site .next/server/app --output-path public/_pagefind",
+    "postbuild": "node scripts/build-search-index.mjs",
     "start": "dotenv -c production next start",
     "start:prod": "dotenv -c production next start",
     "clean": "rm -rf .next && rm -rf node_modules && rm -rf .turbo"
