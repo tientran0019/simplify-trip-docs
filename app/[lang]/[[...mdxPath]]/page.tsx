@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 			locale: lang,
 			...(docsUrl && {
 				url: `${docsUrl}/${pathname}`,
-				images: [`${docsUrl}/api/og?title=${encodeURIComponent(title)}`],
+				images: [new URL('/share.jpg', docsUrl).href],
 			}),
 		},
 	};
